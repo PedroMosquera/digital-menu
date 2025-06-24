@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DishCard from '../components/DishCard.astro';
+import menu from '../data/menu.json';
+
+const sections = Array.from(new Set(menu.map(d => d.section)));
+const grouped = sections.map(section => ({
+  name: section,
+  items: menu.filter(d => d.section === section)
+}));
+---
+<BaseLayout>
+  <main class="embla-menu overflow-hidden w-full h-[calc(100vh_-_5rem)]">
+    <div class="embla__container flex">
+      {grouped.map(sec => (
+        <section class="embla__slide w-full flex-shrink-0 embla-section overflow-hidden">
+          <header class="text-center py-2 bg-blue-800">{sec.name}</header>
+          <div class="embla__container flex flex-col h-full overflow-hidden">
+            {sec.items.map(item => (
+              <div class="embla__slide flex-shrink-0 p-2">
+                <DishCard {...item} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+  <script type="module" src="/src/components/ScrollAnimator.js" client:load></script>
+</BaseLayout>
