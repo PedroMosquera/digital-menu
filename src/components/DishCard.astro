@@ -1,0 +1,35 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  image: string;
+  video?: string;
+  price: number;
+}
+const { title, description, image, video, price } = Astro.props;
+---
+<article class="dish-card flex flex-col items-center text-white bg-blue-900/80 rounded-lg overflow-hidden">
+  {video ? (
+    <video
+      src={video}
+      poster={image}
+      playsinline
+      muted
+      loop
+      preload="metadata"
+      class="w-full h-64 object-cover"
+    ></video>
+  ) : (
+    <img
+      src={image}
+      alt={title}
+      class="w-full h-64 object-cover"
+      loading="lazy"
+    />
+  )}
+  <div class="p-4 w-full">
+    <h2 class="text-xl font-bold mb-1">{title}</h2>
+    <p class="text-sm line-clamp-2" onclick="this.classList.toggle('line-clamp-none')">{description}</p>
+    <p class="mt-2 text-lg font-semibold">${price.toFixed(2)}</p>
+  </div>
+</article>

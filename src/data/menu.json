@@ -1,0 +1,29 @@
+[
+  {
+    "id": "dish1",
+    "title": "Grilled Salmon",
+    "description": "Fresh Atlantic salmon with lemon butter sauce.",
+    "image": "/images/dish1.jpg",
+    "video": "/videos/dish1.mp4",
+    "price": 18.99,
+    "section": "Main Dishes"
+  },
+  {
+    "id": "dish2",
+    "title": "Margherita Pizza",
+    "description": "Classic pizza with tomato, mozzarella, and basil.",
+    "image": "/images/dish2.jpg",
+    "video": "/videos/dish2.mp4",
+    "price": 12.50,
+    "section": "Main Dishes"
+  },
+  {
+    "id": "dish3",
+    "title": "Chocolate Cake",
+    "description": "Rich dark chocolate cake with ganache frosting.",
+    "image": "/images/dessert1.jpg",
+    "video": "/videos/dessert1.mp4",
+    "price": 6.99,
+    "section": "Desserts"
+  }
+]
