@@ -8,28 +8,33 @@ export interface Props {
 }
 const { title, description, image, video, price } = Astro.props;
 ---
-<article class="dish-card flex flex-col items-center text-white bg-blue-900/80 rounded-lg overflow-hidden">
-  {video ? (
-    <video
-      src={video}
-      poster={image}
-      playsinline
-      muted
-      loop
-      preload="metadata"
-      class="w-full h-64 object-cover"
-    ></video>
-  ) : (
-    <img
-      src={image}
-      alt={title}
-      class="w-full h-64 object-cover"
-      loading="lazy"
-    />
-  )}
-  <div class="p-4 w-full">
-    <h2 class="text-xl font-bold mb-1">{title}</h2>
-    <p class="text-sm line-clamp-2" onclick="this.classList.toggle('line-clamp-none')">{description}</p>
-    <p class="mt-2 text-lg font-semibold">${price.toFixed(2)}</p>
+<article class="dish-card flex flex-col items-center text-white bg-gradient-to-b from-blue-900/90 to-black/95 rounded-xl overflow-hidden border border-blue-800/30 shadow-lg h-full">
+  <div class="relative w-full">
+    {video ? (
+      <video
+        src={video}
+        poster={image}
+        playsinline
+        muted
+        loop
+        autoplay
+        preload="metadata"
+        class="w-full h-[70vh] md:h-72 lg:h-80 xl:h-96 object-cover"
+      ></video>
+    ) : (
+      <img
+        src={image}
+        alt={title}
+        class="w-full h-[70vh] md:h-72 lg:h-80 xl:h-96 object-cover"
+        loading="lazy"
+      />
+    )}
+    <div class="absolute top-3 right-3 bg-black/70 px-2 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-blue-700/30">
+      {price.toFixed(2)} €
+    </div>
+  </div>
+  <div class="p-10 w-full">
+    <h2 class="text-3xl font-serif font-bold mb-4 tracking-wide">{title}</h2>
+    <p class="text-lg text-gray-300 line-clamp-3 cursor-pointer hover:text-white transition-colors duration-200 font-['Nunito_Sans']" onclick="this.classList.toggle('line-clamp-none')">{description}</p>
   </div>
 </article>

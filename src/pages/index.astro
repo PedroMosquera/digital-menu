@@ -1,23 +1,51 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DishCard from '../components/DishCard.astro';
-import menu from '../data/menu.json';
+import { supabase } from '../../lib/supabase';
 
-const sections = Array.from(new Set(menu.map(d => d.section)));
-const grouped = sections.map(section => ({
-  name: section,
-  items: menu.filter(d => d.section === section)
+const { data: dishesData, error } = await supabase
+  .from('dishes')
+  .select('id, title, description, price, section, image_url, video_url')
+  .order('section', { ascending: true })
+  .order('title', { ascending: true });
+
+console.log('[Supabase] Raw dishesData:', dishesData);
+
+if (error) {
+  console.error('Error fetching dishes from Supabase:', error);
+}
+
+const dishes = (dishesData ?? []).map((d: any) => ({
+  id: d.id,
+  title: d.title,
+  description: d.description,
+  // Supabase may return numeric/decimal as string. Ensure it's a number for toFixed(2).
+  price: typeof d.price === 'number' ? d.price : parseFloat(d.price ?? '0'),
+  section: d.section,
+  image: d.image_url,
+  video: d.video_url ?? undefined,
 }));
+ 
+ console.log('[Supabase] Mapped dishes count:', dishes.length);
+
+const sections = Array.from(new Set(dishes.map((d) => d.section)));
+const grouped = sections.map((section) => ({
+  name: section,
+  items: dishes.filter((d) => d.section === section),
+}));
+
 ---
 <BaseLayout>
-  <main class="embla-menu overflow-hidden w-full h-[calc(100vh_-_5rem)]">
+  <main class="embla-menu overflow-hidden w-full h-[calc(100vh_-_6rem)]">
     <div class="embla__container flex">
       {grouped.map(sec => (
-        <section class="embla__slide w-full flex-shrink-0 embla-section overflow-hidden">
-          <header class="text-center py-2 bg-blue-800">{sec.name}</header>
-          <div class="embla__container flex flex-col h-full overflow-hidden">
+        <section class="embla__slide w-full flex-shrink-0 embla-section overflow-hidden flex flex-col">
+          <header class="text-center py-3 bg-gradient-to-r from-blue-900 to-blue-950 shadow-md border-y border-blue-700/20">
+            <h2 class="text-xl font-serif tracking-wide">{sec.name}</h2>
+          </header>
+          <div class="embla__container flex flex-col md:flex-row md:flex-wrap flex-1 overflow-y-auto px-2 py-4 bg-gradient-to-b from-black to-blue-950/40">
             {sec.items.map(item => (
-              <div class="embla__slide flex-shrink-0 p-2">
+              <div class="embla__slide flex-shrink-0 p-3 w-full min-h-[100vh] md:min-h-0 md:w-1/2 lg:w-1/3 xl:w-1/4">
                 <DishCard {...item} />
               </div>
             ))}
@@ -26,5 +54,5 @@ const grouped = sections.map(section => ({
       ))}
     </div>
   </main>
-  <script type="module" src="/src/components/ScrollAnimator.js" client:load></script>
+  <script type="module" src="/src/components/ScrollAnimator.js"></script>
 </BaseLayout>
