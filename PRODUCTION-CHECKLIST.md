@@ -1,15 +1,15 @@
-# 🚀 Production Deployment Checklist
+# Production Deployment Checklist
 
-## ✅ Pre-Deployment Setup
+## Pre-Deployment Setup
 
-### **Environment Configuration**
+### Environment Configuration
 - [ ] Copy `.env.example` to `.env` with production values
 - [ ] Set `SUPABASE_URL` with your production Supabase URL
 - [ ] Set `SUPABASE_ANON_KEY` with your production anon key
 - [ ] Set `SUPABASE_SERVICE_ROLE_KEY` with your production service role key
 - [ ] Verify `NODE_ENV=production` is set
 
-### **Database Setup (Supabase)**
+### Database Setup (Supabase)
 - [ ] Production Supabase project created
 - [ ] `dishes` table created with proper schema
 - [ ] Row Level Security (RLS) policies applied:
@@ -26,9 +26,9 @@
 - [ ] Storage bucket `videos` created with public access
 - [ ] Admin user account created in Supabase Auth
 
-## 🏗️ Build & Deploy Options
+## Build and Deploy Options
 
-### **Option 1: Vercel (Recommended for SSR)**
+### Option 1: Vercel (Recommended for SSR)
 ```bash
 # Install Vercel CLI
 pnpm add -g vercel
@@ -40,14 +40,14 @@ vercel --prod
 pnpm run build:vercel && vercel --prod
 ```
 
-**Vercel Setup:**
+#### Vercel Setup:
 - [ ] Connect GitHub repository to Vercel
 - [ ] Set build command: `pnpm run build:vercel`
 - [ ] Set output directory: `dist`
 - [ ] Add environment variables in Vercel dashboard
 - [ ] Enable Web Analytics (optional)
 
-### **Option 2: Netlify**
+### Option 2: Netlify
 ```bash
 # Install Netlify CLI
 pnpm add -g netlify-cli
@@ -59,25 +59,25 @@ netlify deploy --prod --dir=dist
 pnpm run build:netlify && netlify deploy --prod --dir=dist
 ```
 
-**Netlify Setup:**
+#### Netlify Setup:
 - [ ] Connect GitHub repository to Netlify
 - [ ] Build settings configured via `netlify.toml`
 - [ ] Add environment variables in Netlify dashboard
 - [ ] Enable form handling (optional)
 
-### **Option 3: GitHub Pages (Static Only)**
+### Option 3: GitHub Pages (Static Only)
 ```bash
 # Build static version (no admin features)
 pnpm run build:static
 ```
 
-**GitHub Setup:**
+#### GitHub Setup:
 - [ ] Enable GitHub Pages in repository settings
 - [ ] Add Supabase secrets to GitHub repository
 - [ ] Workflow file already configured in `.github/workflows/deploy.yml`
 - [ ] Push to main branch to trigger deployment
 
-### **Option 4: Self-Hosted (VPS/Docker)**
+### Option 4: Self-Hosted (VPS/Docker)
 ```bash
 # Build for production
 pnpm run build
@@ -86,23 +86,23 @@ pnpm run build
 pnpm start
 ```
 
-**Server Setup:**
+#### Server Setup:
 - [ ] Node.js 18+ installed
 - [ ] PM2 or similar process manager configured
 - [ ] Nginx reverse proxy configured
 - [ ] SSL certificate installed
 - [ ] Firewall configured
 
-## 🔒 Security Verification
+## Security Verification
 
-### **Application Security**
+### Application Security
 - [ ] Admin routes protected by authentication middleware
 - [ ] Environment variables not exposed to client
 - [ ] File upload restrictions in place (10MB max)
 - [ ] CORS configured for Supabase domain only
 - [ ] Rate limiting configured
 
-### **Infrastructure Security**
+### Infrastructure Security
 - [ ] HTTPS enabled with valid SSL certificate
 - [ ] Security headers configured:
   - [ ] `X-Frame-Options: DENY`
@@ -112,9 +112,9 @@ pnpm start
 - [ ] Content Security Policy (CSP) configured
 - [ ] Database RLS policies active
 
-## 🧪 Testing Checklist
+## Testing Checklist
 
-### **Functionality Testing**
+### Functionality Testing
 - [ ] Public menu loads correctly
 - [ ] All dish sections display properly
 - [ ] Images and videos load correctly
@@ -128,30 +128,30 @@ pnpm start
 - [ ] Success/error messages display
 - [ ] Responsive design on mobile/tablet
 
-### **Performance Testing**
+### Performance Testing
 - [ ] Page load times < 3 seconds
 - [ ] Images optimized and loading efficiently
 - [ ] JavaScript bundle size reasonable
 - [ ] CSS properly minified
 - [ ] No console errors in production
 
-## 📊 Monitoring Setup
+## Monitoring Setup
 
-### **Analytics & Monitoring**
+### Analytics and Monitoring
 - [ ] Web analytics configured (Vercel Analytics, Google Analytics, etc.)
 - [ ] Error tracking setup (Sentry, LogRocket, etc.)
 - [ ] Performance monitoring active
 - [ ] Uptime monitoring configured
 
-### **Backup Strategy**
+### Backup Strategy
 - [ ] Supabase automatic backups enabled
 - [ ] Regular database exports scheduled
 - [ ] Storage bucket backup strategy
 - [ ] Code repository backed up
 
-## 🚀 Go-Live Process
+## Go-Live Process
 
-### **Final Steps**
+### Final Steps
 1. [ ] Run final build: `pnpm run build`
 2. [ ] Test production build locally: `pnpm run preview`
 3. [ ] Deploy to staging environment first
@@ -161,7 +161,7 @@ pnpm start
 7. [ ] Test admin functionality on production
 8. [ ] Monitor for 24 hours post-deployment
 
-### **Post-Deployment**
+### Post-Deployment
 - [ ] Update DNS records if using custom domain
 - [ ] Configure CDN if needed
 - [ ] Set up monitoring alerts
@@ -169,7 +169,7 @@ pnpm start
 - [ ] Create user documentation
 - [ ] Plan regular maintenance schedule
 
-## 🎯 Quick Deploy Commands
+## Quick Deploy Commands
 
 ```bash
 # Development
@@ -190,15 +190,15 @@ pnpm run lint               # Code linting
 pnpm start                  # Start production server
 ```
 
-## 🆘 Troubleshooting
+## Troubleshooting
 
-### **Common Issues**
+### Common Issues
 - **Build fails**: Check Node.js version (18+), clear node_modules, reinstall
 - **Admin login fails**: Verify Supabase credentials, check RLS policies
 - **Images not loading**: Check storage bucket permissions, CORS settings
 - **404 errors**: Verify routing configuration, check deployment settings
 
-### **Support Resources**
+### Support Resources
 - [Astro Documentation](https://docs.astro.build/)
 - [Supabase Documentation](https://supabase.com/docs)
 - [Deployment Guide](./DEPLOYMENT.md)

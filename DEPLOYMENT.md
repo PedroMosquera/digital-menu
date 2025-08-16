@@ -1,12 +1,12 @@
-# 🚀 Digital Menu - Production Deployment Guide
+# Digital Menu - Production Deployment Guide
 
-## 📋 Overview
+## Overview
 
 Your digital menu application is now production-ready with multiple deployment options and security features.
 
-## 🏗️ Build Configurations
+## Build Configurations
 
-### 1. **Server-Side Rendering (SSR) - Recommended**
+### Server-Side Rendering (SSR) - Recommended
 For full functionality including admin dashboard:
 
 ```bash
@@ -20,16 +20,16 @@ pnpm run build:vercel
 pnpm run build:netlify
 ```
 
-### 2. **Static Build**
+### Static Build
 For public menu only (no admin features):
 
 ```bash
 pnpm run build:static
 ```
 
-## 🌐 Hosting Platforms
+## Hosting Platforms
 
-### **Vercel (Recommended for SSR)**
+### Vercel (Recommended for SSR)
 1. Connect your GitHub repository to Vercel
 2. Set build command: `pnpm run build:vercel`
 3. Add environment variables in Vercel dashboard
@@ -41,13 +41,13 @@ pnpm run build:static
 3. Add environment variables in Netlify dashboard
 4. Deploy automatically on push
 
-### **GitHub Pages (Static Only)**
+### GitHub Pages (Static Only)
 1. Enable GitHub Pages in repository settings
 2. GitHub Actions workflow is already configured
 3. Add secrets for Supabase environment variables
 4. Push to main branch to deploy
 
-### **Self-Hosted (VPS/Docker)**
+### Self-Hosted (VPS/Docker)
 ```bash
 # Build for production
 pnpm run build
@@ -56,7 +56,7 @@ pnpm run build
 pnpm start
 ```
 
-## 🔐 Environment Variables
+## Environment Variables
 
 Copy `.env.example` to `.env` and configure:
 
@@ -67,40 +67,40 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 NODE_ENV=production
 ```
 
-## 🛡️ Security Features
+## Security Features
 
-### **Code Protection**
-- ✅ Code minification and obfuscation
-- ✅ Console logs removed in production
-- ✅ Source maps disabled
-- ✅ Variable name mangling
+### Code Protection
+- Code minification and obfuscation
+- Console logs removed in production
+- Source maps disabled
+- Variable name mangling
 
-### **Security Headers**
-- ✅ X-Frame-Options: DENY
-- ✅ X-XSS-Protection: 1; mode=block
-- ✅ X-Content-Type-Options: nosniff
-- ✅ Referrer-Policy: strict-origin-when-cross-origin
-- ✅ Content Security Policy configured
+### Security Headers
+- X-Frame-Options: DENY
+- X-XSS-Protection: 1; mode=block
+- X-Content-Type-Options: nosniff
+- Referrer-Policy: strict-origin-when-cross-origin
+- Content Security Policy configured
 
-### **Authentication**
-- ✅ Row Level Security (RLS) in Supabase
-- ✅ Server-side authentication checks
-- ✅ Origin validation enabled
+### Authentication
+- Row Level Security (RLS) in Supabase
+- Server-side authentication checks
+- Origin validation enabled
 
-## 📦 Build Optimization
+## Build Optimization
 
-### **Performance Features**
-- ✅ Code splitting by vendor/utils
-- ✅ Automatic CSS inlining
-- ✅ Image optimization
-- ✅ Bundle size optimization
+### Performance Features
+- Code splitting by vendor/utils
+- Automatic CSS inlining
+- Image optimization
+- Bundle size optimization
 
-### **Monitoring**
-- ✅ Vercel Web Analytics (when using Vercel)
-- ✅ Error tracking ready
-- ✅ Performance monitoring
+### Monitoring
+- Vercel Web Analytics (when using Vercel)
+- Error tracking ready
+- Performance monitoring
 
-## 🚀 Quick Deploy Commands
+## Quick Deploy Commands
 
 ```bash
 # Install dependencies
@@ -122,9 +122,9 @@ pnpm run check
 pnpm run lint
 ```
 
-## 📱 Platform-Specific Notes
+## Platform-Specific Notes
 
-### **Vercel**
+### Vercel
 - Automatic HTTPS
 - Global CDN
 - Serverless functions
@@ -136,27 +136,27 @@ pnpm run lint
 - Split testing
 - Built-in CDN
 
-### **GitHub Pages**
+### GitHub Pages
 - Free hosting
 - Custom domains
 - HTTPS included
 - Static only (no admin)
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
-### **Build Issues**
+### Build Issues
 1. Ensure Node.js 18+ is installed
 2. Clear `node_modules` and reinstall with `pnpm install`
 3. Check environment variables are set
 4. Verify Supabase connection
 
-### **Deployment Issues**
+### Deployment Issues
 1. Check build logs for errors
 2. Verify environment variables in hosting platform
 3. Ensure Supabase RLS policies are applied
 4. Check domain/CORS settings
 
-## 📈 Post-Deployment
+## Post-Deployment
 
 1. **Test all functionality**:
    - Public menu display
@@ -175,7 +175,7 @@ pnpm run lint
    - Environment variables secure
    - Regular backups configured
 
-## 🎯 Production Checklist
+## Production Checklist
 
 - [ ] Environment variables configured
 - [ ] Supabase RLS policies applied
