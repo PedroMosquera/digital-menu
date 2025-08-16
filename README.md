@@ -7,7 +7,7 @@ This project is a proof of concept for a swipeable, story-style menu built with 
 - Vertical swipe through dishes using **Embla Carousel**
 - Horizontal swipe to change sections
 - Tailwind CSS for styling with a dark blue palette
-- Data driven from `src/data/menu.json`
+- Data driven from Supabase
 
 ## Development
 
