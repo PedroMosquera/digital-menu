@@ -14,22 +14,30 @@ const grouped = groupDishesBySection(dishes);
 
 ---
 <BaseLayout>
-  <main class="embla-menu overflow-hidden w-full h-[calc(100vh_-_6rem)]">
-    <div class="embla__container flex">
-      {grouped.map(sec => (
-        <section class="embla__slide w-full flex-shrink-0 embla-section overflow-hidden flex flex-col">
-          <header class="text-center py-3 bg-gradient-to-r from-blue-900 to-blue-950 shadow-md border-y border-blue-700/20">
-            <h2 class="text-xl font-serif tracking-wide">{sec.name}</h2>
-          </header>
-          <div class="embla__container flex flex-col md:flex-row md:flex-wrap flex-1 overflow-y-auto px-2 py-4 bg-gradient-to-b from-black to-blue-950/40">
-            {sec.items.map(item => (
-              <div class="embla__slide flex-shrink-0 p-3 w-full min-h-[100vh] md:min-h-0 md:w-1/2 lg:w-1/3 xl:w-1/4">
-                <DishCard {...item} />
+  <main class="embla-menu w-full h-[calc(100vh-6rem)] flex flex-col">
+    <!-- Sticky Section Header -->
+    <div class="section-header sticky top-0 z-10 text-center py-3 bg-gradient-to-r from-blue-900 to-blue-950 shadow-md border-y border-blue-700/20">
+      <h2 id="current-section" class="text-xl font-serif tracking-wide">Main Dishes</h2>
+    </div>
+    
+    <!-- Horizontal Carousel Container -->
+    <div class="embla overflow-hidden flex-1">
+      <div class="embla__container flex h-full">
+        {grouped.map((sec, sectionIndex) => (
+          <section class="embla__slide w-full flex-shrink-0 embla-section h-full" data-section-name={sec.name}>
+            <!-- Scrollable Content Area -->
+            <div class="h-full overflow-y-auto px-2 py-4 bg-gradient-to-b from-black to-blue-950/40">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-max">
+                {sec.items.map(item => (
+                  <div class="dish-item">
+                    <DishCard {...item} />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
-      ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </div>
   </main>
   <script type="module" src="/src/components/ScrollAnimator.js"></script>
