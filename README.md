@@ -84,6 +84,8 @@ pnpm install
 3. Go to **Settings > API** and copy your project URL and keys
 
 #### Run Database Setup Script
+You can either copy the SQL from below or use the standalone file `database-setup.sql` in the project root.
+
 Copy and run this SQL script in your Supabase SQL Editor:
 
 ```sql
@@ -110,7 +112,22 @@ VALUES
   ('videos', 'videos', true)
 ON CONFLICT (id) DO NOTHING;
 
--- 3. Set up Row Level Security (RLS) policies
+-- 3. Create trigger function to automatically update updated_at
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+-- 4. Create trigger to automatically update updated_at on dish updates
+CREATE TRIGGER update_dishes_updated_at 
+  BEFORE UPDATE ON dishes 
+  FOR EACH ROW 
+  EXECUTE FUNCTION update_updated_at_column();
+
+-- 5. Set up Row Level Security (RLS) policies
 ALTER TABLE dishes ENABLE ROW LEVEL SECURITY;
 
 -- Allow public read access to dishes
@@ -129,7 +146,7 @@ CREATE POLICY "Allow authenticated update" ON dishes
 CREATE POLICY "Allow authenticated delete" ON dishes 
   FOR DELETE USING (auth.role() = 'authenticated');
 
--- 4. Set up storage policies for images bucket
+-- 6. Set up storage policies for images bucket
 CREATE POLICY "Allow public read access on images" ON storage.objects 
   FOR SELECT USING (bucket_id = 'images');
 
@@ -151,7 +168,7 @@ CREATE POLICY "Allow authenticated delete images" ON storage.objects
     auth.role() = 'authenticated'
   );
 
--- 5. Set up storage policies for videos bucket
+-- 7. Set up storage policies for videos bucket
 CREATE POLICY "Allow public read access on videos" ON storage.objects 
   FOR SELECT USING (bucket_id = 'videos');
 
@@ -173,7 +190,7 @@ CREATE POLICY "Allow authenticated delete videos" ON storage.objects
     auth.role() = 'authenticated'
   );
 
--- 6. Insert sample data (optional)
+-- 8. Insert sample data (optional)
 INSERT INTO dishes (title, description, price, section, image_url) VALUES
   ('Grilled Salmon', 'Fresh Atlantic salmon with herbs and lemon', 24.99, 'Main Dishes', null),
   ('Caesar Salad', 'Crisp romaine lettuce with parmesan and croutons', 12.99, 'Salads', null),
@@ -182,7 +199,7 @@ INSERT INTO dishes (title, description, price, section, image_url) VALUES
   ('Tiramisu', 'Traditional Italian dessert with coffee and mascarpone', 9.99, 'Desserts', null)
 ON CONFLICT DO NOTHING;
 
--- 7. Create admin user function (run after creating your admin account)
+-- 9. Create admin user function (run after creating your admin account)
 -- Replace 'your-admin-email@example.com' with your actual admin email
 -- This should be run AFTER you create your admin account in Supabase Auth
 
