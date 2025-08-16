@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAuthenticatedAdmin, signOut } from '../../utils/auth';
+import { supabase } from '../../../lib/supabase';
+import { groupDishesBySection } from '../../utils/dishes';
+import { 
+  processCreateDish, 
+  processUpdateDish, 
+  processDeleteDish, 
+  getSuccessMessage,
+  type AdminDish 
+} from '../../utils/admin-handlers';
+import AdminHeader from '../../components/admin/AdminHeader.astro';
+import AdminMessage from '../../components/admin/AdminMessage.astro';
+import DishForm from '../../components/admin/DishForm.astro';
+import DishList from '../../components/admin/DishList.astro';
+
+const adminUser = await getAuthenticatedAdmin();
+if (!adminUser) {
+  return Astro.redirect('/admin/login');
+}
+
+let message = '';
+let error = '';
+
+const url = new URL(Astro.request.url);
+message = getSuccessMessage(url);
+
+if (Astro.request.method === 'POST') {
+  try {
+    const formData = await Astro.request.formData();
+    const action = formData.get('action') as string;
+
+    if (action === 'logout') {
+      await signOut();
+      return Astro.redirect('/admin/login');
+    }
+
+    let result;
+    if (action === 'create') {
+      result = await processCreateDish(formData);
+    } else if (action === 'update') {
+      result = await processUpdateDish(formData);
+    } else if (action === 'delete') {
+      result = await processDeleteDish(formData);
+    }
+
+    if (result) {
+      if (result.success && result.redirectUrl) {
+        return Astro.redirect(result.redirectUrl);
+      } else if (result.error) {
+        error = result.error;
+      }
+    }
+  } catch (err) {
+    error = 'An unexpected error occurred';
+  }
+}
+
+const { data: dishesData, error: fetchError } = await supabase
+  .from('dishes')
+  .select('*');
+
+if (fetchError) {
+  error = `Failed to fetch dishes: ${fetchError.message}`;
+}
+
+const mappedDishes: AdminDish[] = (dishesData ?? []).map((d: any) => ({
+  id: d.id,
+  title: d.title,
+  description: d.description,
+  price: typeof d.price === 'number' ? d.price : parseFloat(d.price ?? '0'),
+  section: d.section,
+  image: d.image_url,
+  video: d.video_url ?? undefined,
+  image_url: d.image_url || '',
+  video_url: d.video_url || '',
+}));
+
+const groupedDishes = groupDishesBySection(mappedDishes);
+const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as AdminDish[];
+---
+
+<BaseLayout>
+  <div class="min-h-screen bg-gradient-to-b from-black to-blue-950/40 p-4">
+    <div class="max-w-7xl mx-auto">
+      <AdminHeader adminEmail={adminUser.email || ''} />
+      <AdminMessage message={message} error={error} />
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <DishForm />
+        <DishList dishes={dishes} />
+      </div>
+
+      <div class="mt-8 text-center">
+        <a href="/" class="text-blue-400 hover:text-blue-300">
+          ← View Public Menu
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initializeAdminDashboard } from '../../utils/admin-client';
+  initializeAdminDashboard();
+</script>

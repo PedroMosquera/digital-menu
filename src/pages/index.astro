@@ -1,38 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DishCard from '../components/DishCard.astro';
-import { supabase } from '../../lib/supabase';
+import { fetchDishes, groupDishesBySection } from '../utils/dishes';
 
-const { data: dishesData, error } = await supabase
-  .from('dishes')
-  .select('id, title, description, price, section, image_url, video_url')
-  .order('section', { ascending: true })
-  .order('title', { ascending: true });
-
-console.log('[Supabase] Raw dishesData:', dishesData);
+const { dishes, error } = await fetchDishes();
 
 if (error) {
-  console.error('Error fetching dishes from Supabase:', error);
+  console.error('Failed to load dishes:', error);
 }
 
-const dishes = (dishesData ?? []).map((d: any) => ({
-  id: d.id,
-  title: d.title,
-  description: d.description,
-  // Supabase may return numeric/decimal as string. Ensure it's a number for toFixed(2).
-  price: typeof d.price === 'number' ? d.price : parseFloat(d.price ?? '0'),
-  section: d.section,
-  image: d.image_url,
-  video: d.video_url ?? undefined,
-}));
- 
- console.log('[Supabase] Mapped dishes count:', dishes.length);
-
-const sections = Array.from(new Set(dishes.map((d) => d.section)));
-const grouped = sections.map((section) => ({
-  name: section,
-  items: dishes.filter((d) => d.section === section),
-}));
+// Group dishes by section with custom ordering
+const grouped = groupDishesBySection(dishes);
 
 ---
 <BaseLayout>

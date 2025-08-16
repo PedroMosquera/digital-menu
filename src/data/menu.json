@@ -31,7 +31,7 @@
     "title": "Chocolate Cake",
     "description": "Rich dark chocolate cake with ganache frosting.",
     "image": "/src/images/dessert1.png",
-    "video": "/videos/dessert1.mp4",
+    "video": "/src/videos/dessert1.mp4",
     "price": 6.99,
     "section": "Desserts"
   },
@@ -40,7 +40,7 @@
     "title": "Midnight Blue",
     "description": "A signature cocktail featuring premium vodka, blue curaçao, and fresh blueberries, garnished with a twist of lemon and served in a sugar-rimmed martini glass.",
     "image": "/src/images/drink1.png",
-    "video": "/videos/drink1.mp4",
+    "video": "/src/videos/drink1.mp4",
     "price": 9.95,
     "section": "Drinks"
   }

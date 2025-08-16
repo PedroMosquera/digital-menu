@@ -1,0 +1,93 @@
+// Client-side utilities for admin dashboard
+
+declare global {
+  interface Window {
+    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string) => void;
+    resetForm: () => void;
+    showToast: (message: string, type?: 'success' | 'error') => void;
+  }
+}
+
+export function initializeAdminDashboard() {
+  // Auto-hide success messages after 5 seconds
+  const successMessage = document.querySelector('.bg-green-900\\/30');
+  if (successMessage) {
+    setTimeout(() => {
+      (successMessage as HTMLElement).style.display = 'none';
+    }, 5000);
+  }
+
+  // Edit dish functionality
+  window.editDish = function(id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string) {
+    (document.getElementById('form-title') as HTMLElement).textContent = 'Edit Dish';
+    (document.getElementById('form-action') as HTMLInputElement).value = 'update';
+    (document.getElementById('submit-button') as HTMLElement).textContent = 'Update Dish';
+    (document.getElementById('cancel-button') as HTMLElement).style.display = 'block';
+    
+    (document.getElementById('dish-id') as HTMLInputElement).value = id;
+    (document.getElementById('dish-title') as HTMLInputElement).value = title;
+    (document.getElementById('dish-description') as HTMLTextAreaElement).value = description;
+    (document.getElementById('dish-price') as HTMLInputElement).value = price.toString();
+    (document.getElementById('dish-section') as HTMLSelectElement).value = section;
+    (document.getElementById('existing-image-url') as HTMLInputElement).value = imageUrl;
+    (document.getElementById('existing-video-url') as HTMLInputElement).value = videoUrl;
+    
+    (document.getElementById('dish-form') as HTMLElement).scrollIntoView({ behavior: 'smooth' });
+    (document.getElementById('dish-title') as HTMLInputElement).focus();
+  }
+
+  // Reset form to create mode
+  window.resetForm = function() {
+    (document.getElementById('form-title') as HTMLElement).textContent = 'Add New Dish';
+    (document.getElementById('form-action') as HTMLInputElement).value = 'create';
+    (document.getElementById('submit-button') as HTMLElement).textContent = 'Create Dish';
+    (document.getElementById('cancel-button') as HTMLElement).style.display = 'none';
+    
+    (document.getElementById('dish-form') as HTMLFormElement).reset();
+    (document.getElementById('dish-id') as HTMLInputElement).value = '';
+    (document.getElementById('existing-image-url') as HTMLInputElement).value = '';
+    (document.getElementById('existing-video-url') as HTMLInputElement).value = '';
+    
+    (document.getElementById('dish-title') as HTMLInputElement).focus();
+  }
+
+  // Show toast notification
+  window.showToast = function(message: string, type: 'success' | 'error' = 'success') {
+    const existingToast = document.querySelector('.toast-notification');
+    if (existingToast) {
+      existingToast.remove();
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast-notification fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 ${
+      type === 'success' 
+        ? 'bg-green-600 text-white' 
+        : 'bg-red-600 text-white'
+    }`;
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.parentNode.removeChild(toast);
+        }
+      }, 300);
+    }, 3000);
+  }
+
+  // Check for success messages and show toast
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('created') === 'true') {
+    window.showToast('Dish created successfully!');
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (urlParams.get('updated') === 'true') {
+    window.showToast('Dish updated successfully!');
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (urlParams.get('deleted') === 'true') {
+    window.showToast('Dish deleted successfully!');
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+}
