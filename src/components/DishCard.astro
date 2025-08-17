@@ -8,8 +8,9 @@ export interface Props {
 }
 const { title, description, image, video, price } = Astro.props;
 ---
-<article class="dish-card flex flex-col items-center text-white bg-gradient-to-b from-blue-900/90 to-black/95 rounded-xl overflow-hidden border border-blue-800/30 shadow-lg h-full">
-  <div class="relative w-full">
+<article class="dish-card flex flex-col text-white bg-gradient-to-b from-blue-900/90 to-black/95 rounded-xl overflow-hidden border border-blue-800/30 shadow-lg h-full">
+  <!-- Image/Video Section - Takes up available space -->
+  <div class="relative flex-1 min-h-0">
     {video ? (
       <video
         src={video}
@@ -19,22 +20,24 @@ const { title, description, image, video, price } = Astro.props;
         loop
         autoplay
         preload="metadata"
-        class="w-full h-[70vh] md:h-72 lg:h-80 xl:h-96 object-cover"
+        class="w-full h-full object-cover"
       ></video>
     ) : (
       <img
         src={image}
         alt={title}
-        class="w-full h-[70vh] md:h-72 lg:h-80 xl:h-96 object-cover"
+        class="w-full h-full object-cover"
         loading="lazy"
       />
     )}
-    <div class="absolute top-3 right-3 bg-black/70 px-2 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-blue-700/30">
+    <div class="absolute top-3 right-3 bg-black/70 px-3 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-blue-700/30">
       {price.toFixed(2)} €
     </div>
   </div>
-  <div class="p-10 w-full">
-    <h2 class="text-3xl font-serif font-bold mb-4 tracking-wide">{title}</h2>
-    <p class="text-lg text-gray-300 line-clamp-3 cursor-pointer hover:text-white transition-colors duration-200 font-['Nunito_Sans']" onclick="this.classList.toggle('line-clamp-none')">{description}</p>
+  
+  <!-- Content Section - Fixed height to ensure visibility -->
+  <div class="flex-shrink-0 p-6 bg-gradient-to-t from-black/95 to-transparent">
+    <h2 class="text-2xl md:text-3xl font-serif font-bold mb-3 tracking-wide leading-tight">{title}</h2>
+    <p class="text-base md:text-lg text-gray-300 leading-relaxed font-['Nunito_Sans'] line-clamp-2">{description}</p>
   </div>
 </article>
