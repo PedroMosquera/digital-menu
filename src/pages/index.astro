@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DishCard from '../components/DishCard.astro';
+import scrollAnimatorUrl from '../components/ScrollAnimator.js?url';
 import { fetchDishes, groupDishesBySection } from '../utils/dishes';
 
 const { dishes, error } = await fetchDishes();
@@ -65,6 +66,5 @@ const grouped = groupDishesBySection(dishes);
       </div>
     </div>
   </main>
-  <!-- <script type="module" src='/src/components/ScrollAnimator.js' is:inline></script> -->
-  <script src="/src/components/ScrollAnimator.js"></script>
+  <script type="module" src={scrollAnimatorUrl}></script>
 </BaseLayout>
