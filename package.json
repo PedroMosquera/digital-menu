@@ -15,7 +15,7 @@
     "lint": "eslint src --ext .ts,.tsx,.astro",
     "postinstall": "astro check"
   },
-  "packageManager": "pnpm@8.0.0",
+  "packageManager": "pnpm@10.14.0",
   "dependencies": {
     "@astrojs/netlify": "^5.5.3",
     "@astrojs/node": "^8.3.4",
