@@ -6,18 +6,23 @@ export default defineConfig({
   integrations: [tailwind()],
   output: 'server',
   adapter: netlify({
-    edgeMiddleware: true
+    edgeMiddleware: false
   }),
   build: {
     inlineStylesheets: 'auto'
   },
   vite: {
     build: {
-      minify: 'esbuild',
+      minify: false,
+      target: 'node20',
       rollupOptions: {
-        external: ['stream', 'http', 'https', 'url', 'zlib', 'fs', 'path', 'crypto', 'util', 'buffer', 'events'],
+        external: (id) => {
+          // Mark all Node.js built-in modules as external
+          const builtins = ['stream', 'http', 'https', 'url', 'zlib', 'fs', 'path', 'crypto', 'util', 'buffer', 'events', 'punycode', 'os', 'net', 'tls'];
+          return builtins.includes(id) || id.startsWith('node:');
+        },
         output: {
-          manualChunks: undefined
+          format: 'esm'
         }
       }
     },
@@ -25,7 +30,8 @@ export default defineConfig({
       'process.env.NODE_ENV': JSON.stringify('production')
     },
     ssr: {
-      noExternal: ['@supabase/supabase-js']
+      noExternal: ['@supabase/supabase-js'],
+      target: 'node'
     }
   },
   security: {
