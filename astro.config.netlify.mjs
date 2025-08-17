@@ -13,27 +13,19 @@ export default defineConfig({
   },
   vite: {
     build: {
-      minify: 'terser',
-      terserOptions: {
-        compress: {
-          drop_console: true,
-          drop_debugger: true
-        },
-        mangle: {
-          toplevel: true
-        }
-      },
+      minify: 'esbuild',
       rollupOptions: {
+        external: ['stream', 'http', 'https', 'url', 'zlib', 'fs', 'path', 'crypto', 'util', 'buffer', 'events'],
         output: {
-          manualChunks: {
-            vendor: ['@supabase/supabase-js'],
-            utils: ['./src/utils/auth', './src/utils/dishes', './src/utils/admin-handlers']
-          }
+          manualChunks: undefined
         }
       }
     },
     define: {
       'process.env.NODE_ENV': JSON.stringify('production')
+    },
+    ssr: {
+      noExternal: ['@supabase/supabase-js']
     }
   },
   security: {
