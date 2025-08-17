@@ -18,13 +18,13 @@ const grouped = groupDishesBySection(dishes);
     <!-- Sticky Section Header -->
     <div class="section-header sticky top-0 z-10 text-center py-3 bg-gradient-to-r from-blue-900 to-blue-950 shadow-md border-y border-blue-700/20">
       <h2 id="current-section" class="text-xl font-serif tracking-wide">Main Dishes</h2>
-      <div class="text-sm opacity-75 mt-1">
+      <div class="text-sm opacity-75 mt-1 lg:hidden">
         <span id="current-item">1</span> / <span id="total-items">1</span>
       </div>
     </div>
     
-    <!-- Horizontal Carousel Container (Sections) -->
-    <div class="embla-horizontal overflow-hidden flex-1">
+    <!-- Mobile/Tablet Carousel (up to lg breakpoint) -->
+    <div class="embla-horizontal overflow-hidden flex-1 lg:hidden">
       <div class="embla__container flex h-full">
         {grouped.map((sec, sectionIndex) => (
           <section class="embla__slide w-full flex-shrink-0 embla-section h-full" data-section-name={sec.name} data-section-index={sectionIndex}>
@@ -39,6 +39,26 @@ const grouped = groupDishesBySection(dishes);
                   </div>
                 ))}
               </div>
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <!-- Desktop Grid Layout (lg breakpoint and above) -->
+    <div class="hidden lg:flex flex-1 overflow-y-auto">
+      <div class="w-full max-w-7xl mx-auto p-4">
+        {grouped.map((sec, sectionIndex) => (
+          <section class="mb-12" data-section-name={sec.name} data-section-index={sectionIndex}>
+            <h3 class="text-2xl font-serif font-bold mb-6 text-center text-white">{sec.name}</h3>
+            <div class="grid grid-cols-1 xl:grid-cols-3 2xl:grid-cols-3 gap-6 auto-rows-fr">
+              {sec.items.map((item, itemIndex) => (
+                <div class="dish-item max-w-md mx-auto w-full" data-item-index={itemIndex}>
+                  <div class="h-[600px] p-2 bg-gradient-to-b from-black to-blue-950/40 rounded-xl">
+                    <DishCard {...item} />
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
         ))}

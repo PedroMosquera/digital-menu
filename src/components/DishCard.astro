@@ -8,7 +8,7 @@ export interface Props {
 }
 const { title, description, image, video, price } = Astro.props;
 ---
-<article class="dish-card flex flex-col text-white bg-gradient-to-b from-blue-900/90 to-black/95 rounded-xl overflow-hidden border border-blue-800/30 shadow-lg h-full">
+<article class="dish-card flex flex-col text-white bg-gradient-to-b from-blue-900/90 to-black/95 rounded-xl overflow-hidden border border-blue-800/30 shadow-lg h-full transition-transform duration-300 hover:scale-105 lg:hover:shadow-2xl">
   <!-- Image/Video Section - Takes up available space -->
   <div class="relative flex-1 min-h-0">
     {video ? (
@@ -30,14 +30,14 @@ const { title, description, image, video, price } = Astro.props;
         loading="lazy"
       />
     )}
-    <div class="absolute top-3 right-3 bg-black/70 px-3 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-blue-700/30">
+    <div class="absolute top-3 right-3 bg-black/70 px-3 py-2 rounded-full text-sm lg:text-base font-medium backdrop-blur-sm border border-blue-700/30">
       {price.toFixed(2)} €
     </div>
   </div>
   
-  <!-- Content Section - Fixed height to ensure visibility -->
-  <div class="flex-shrink-0 p-6 bg-gradient-to-t from-black/95 to-transparent">
-    <h2 class="text-2xl md:text-3xl font-serif font-bold mb-3 tracking-wide leading-tight">{title}</h2>
-    <p class="text-base md:text-lg text-gray-300 leading-relaxed font-['Nunito_Sans'] line-clamp-2">{description}</p>
+  <!-- Content Section - Responsive sizing -->
+  <div class="flex-shrink-0 p-4 lg:p-6 bg-gradient-to-t from-black/95 to-transparent">
+    <h2 class="text-xl lg:text-2xl xl:text-3xl font-serif font-bold mb-2 lg:mb-3 tracking-wide leading-tight">{title}</h2>
+    <p class="text-sm lg:text-base xl:text-lg text-gray-300 leading-relaxed font-['Nunito_Sans'] line-clamp-2 lg:line-clamp-3">{description}</p>
   </div>
 </article>
