@@ -44,7 +44,9 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
     }
 
     if (videoFile && videoFile.size > 0) {
+      console.log('Uploading video...');
       const videoResult = await uploadFile(videoFile, 'videos');
+      console.log('Video upload result:', videoResult);
       if (videoResult.error) {
         if (image_url) await deleteFile(image_url);
         return { success: false, error: `Video upload failed: ${videoResult.error}` };
@@ -62,11 +64,14 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       video_url,
     };
 
+    console.log('Inserting dish data:', dishData);
+
     const { error: insertError } = await supabase
       .from('dishes')
       .insert(dishData);
 
     if (insertError) {
+      console.log('Insert error:', insertError);
       if (image_url) await deleteFile(image_url);
       if (video_url) await deleteFile(video_url);
       return { success: false, error: `Failed to create dish: ${insertError.message}` };
@@ -74,6 +79,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
 
     return { success: true, redirectUrl: '/admin?created=true' };
   } catch (error) {
+    console.log('Unexpected error:', error);
     return { success: false, error: 'An unexpected error occurred during creation' };
   }
 }

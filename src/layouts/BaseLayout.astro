@@ -11,19 +11,37 @@ import '../styles/global.css';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,500;6..12,600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+      /* Burger icon animation (centered and crisp) */
+      #site-menu-button { position: relative; color:#fff; }
+      #site-menu-button .line {
+        position:absolute; left:50%; top:50%; width:20px; height:3px; background:currentColor;
+        border-radius:9999px; transform-origin:center; transition:transform 220ms ease, opacity 140ms ease;
+        pointer-events:none; will-change:transform;
+      }
+      #site-menu-button .line-1 { transform: translate(-50%, -50%) translateY(-7px); }
+      #site-menu-button .line-2 { transform: translate(-50%, -50%); }
+      #site-menu-button .line-3 { transform: translate(-50%, -50%) translateY(7px); }
+      #site-menu-button[aria-expanded="true"] .line-1 { transform: translate(-50%, -50%) rotate(45deg); }
+      #site-menu-button[aria-expanded="true"] .line-2 { opacity:0; }
+      #site-menu-button[aria-expanded="true"] .line-3 { transform: translate(-50%, -50%) rotate(-45deg); }
+      @media (prefers-reduced-motion: reduce) {
+        #site-menu-button .line { transition:none; }
+      }
+    </style>
   </head>
   <body class="bg-black text-white min-h-full flex flex-col font-['Nunito_Sans']">
-    <header class="py-4 bg-gradient-to-r from-blue-950 to-black border-b border-blue-700/30 shadow-lg">
+    <header class="relative z-50 py-4 bg-gradient-to-r from-blue-950 to-black border-b border-blue-700/30 shadow-lg">
       <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
         <h1 class="text-2xl sm:text-3xl font-bold font-serif tracking-wide">Restaurant Menu</h1>
         <div class="relative">
-          <button id="site-menu-button" aria-expanded="false" aria-controls="site-menu" class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
+          <button id="site-menu-button" aria-expanded="false" aria-controls="site-menu" class="relative inline-flex items-center justify-center w-10 h-10 rounded-md border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
             <span class="sr-only">Open menu</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-white">
-              <path fill-rule="evenodd" d="M3.75 5.25a.75.75 0 0 1 .75-.75h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75Zm0 6a.75.75 0 0 1 .75-.75h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75Zm.75 5.25a.75.75 0 0 0 0 1.5h15a.75.75 0 0 0 0-1.5h-15Z" clip-rule="evenodd" />
-            </svg>
+            <span class="line line-1"></span>
+            <span class="line line-2"></span>
+            <span class="line line-3"></span>
           </button>
-          <nav id="site-menu" class="hidden absolute right-0 mt-2 w-64 rounded-xl border border-blue-700/30 bg-blue-900/80 backdrop-blur-md shadow-xl p-2">
+          <nav id="site-menu" class="hidden absolute right-0 mt-2 w-64 rounded-xl border border-blue-700/30 bg-black shadow-xl p-2 z-50">
             <div class="px-2 py-2">
               <a class="block px-3 py-2 rounded-md hover:bg-white/10" href="YOUR_GOOGLE_REVIEW_URL" target="_blank" rel="noopener noreferrer">⭐ Leave a Google review</a>
             </div>
