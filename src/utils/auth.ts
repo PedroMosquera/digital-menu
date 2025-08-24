@@ -37,6 +37,7 @@ export async function signInWithEmailPassword(email: string, password: string) {
   console.log('Login result:', { data, error });
 
   if (error) {
+    console.error('Login error:', error);
     return { user: null, error: error.message };
   }
 

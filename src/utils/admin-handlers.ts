@@ -30,6 +30,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
   if (!title || !description || isNaN(price) || !section) {
     return { success: false, error: 'Please fill in all required fields' };
   }
+  console.log('Processing create dish:', { title, description, price, section, imageFile, videoFile });
 
   try {
     let image_url = '';
@@ -48,6 +49,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       const videoResult = await uploadFile(videoFile, 'videos');
       console.log('Video upload result:', videoResult);
       if (videoResult.error) {
+        console.error('Video upload failed:', videoResult.error);
         if (image_url) await deleteFile(image_url);
         return { success: false, error: `Video upload failed: ${videoResult.error}` };
       }
@@ -71,7 +73,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       .insert(dishData);
 
     if (insertError) {
-      console.log('Insert error:', insertError);
+      console.error('Insert error:', insertError);
       if (image_url) await deleteFile(image_url);
       if (video_url) await deleteFile(video_url);
       return { success: false, error: `Failed to create dish: ${insertError.message}` };
@@ -79,7 +81,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
 
     return { success: true, redirectUrl: '/admin?created=true' };
   } catch (error) {
-    console.log('Unexpected error:', error);
+    console.error('Unexpected error:', error);
     return { success: false, error: 'An unexpected error occurred during creation' };
   }
 }
