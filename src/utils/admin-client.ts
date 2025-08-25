@@ -155,6 +155,12 @@ async function handleVideoSelection(event: Event) {
     compressedVideoFile = null; // Clear compressed file
     (document.getElementById('uploaded-video-url') as HTMLInputElement).value = uploadResult.url!;
     
+    // CRITICAL: Remove the video file from the input to prevent it being sent to Netlify
+    const videoInput = document.getElementById('dish-video') as HTMLInputElement;
+    videoInput.removeAttribute('name'); // Remove name so it's not included in form submission
+    videoInput.value = ''; // Clear the file input completely
+    console.log('Video input cleared and name removed - file will not be sent to Netlify Function');
+    
     // Update compression info
     const compressionInfo = document.getElementById('compression-info');
     if (compressionInfo) {
@@ -179,15 +185,21 @@ async function handleVideoSelection(event: Event) {
 
 async function handleFormSubmitWithCompression(event: Event) {
   event.preventDefault();
-  console.log('=== FORM SUBMIT WITH COMPRESSION ===');
+  console.log('=== FORM SUBMIT WITH EDGE FUNCTION ===');
   
   const form = event.target as HTMLFormElement;
-  const formData = new FormData(form);
   
-  // Replace video file with compressed version if available
-  if (compressedVideoFile) {
-    console.log('Using compressed video file:', compressedVideoFile.name);
-    formData.set('video', compressedVideoFile);
+  // Check if video was uploaded via Edge Function
+  const uploadedVideoUrl = (document.getElementById('uploaded-video-url') as HTMLInputElement).value;
+  if (uploadedVideoUrl) {
+    console.log('Video already uploaded via Edge Function:', uploadedVideoUrl);
+    // Ensure video input is not included in form submission
+    const videoInput = document.getElementById('dish-video') as HTMLInputElement;
+    if (videoInput.hasAttribute('name')) {
+      videoInput.removeAttribute('name');
+      videoInput.value = ''; // Clear the file input completely
+      console.log('Removed video input name attribute and cleared value to prevent Netlify upload');
+    }
   }
 
   const submitButton = document.getElementById('submit-button') as HTMLButtonElement;
