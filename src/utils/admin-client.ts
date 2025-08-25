@@ -1,5 +1,6 @@
 // Client-side utilities for admin dashboard
 import { compressVideo, showCompressionProgress } from './video-compressor';
+import { secureEdgeFunctionUpload, secureDirectUpload, DEFAULT_VIDEO_OPTIONS, DEFAULT_IMAGE_OPTIONS } from './secure-upload';
 
 declare global {
   interface Window {
@@ -120,59 +121,57 @@ async function handleVideoSelection(event: Event) {
   const fileSizeMB = file.size / (1024 * 1024);
   console.log('Video selected:', { name: file.name, size: file.size, sizeMB: fileSizeMB.toFixed(1) });
 
-  // Only compress if file is over 5MB
-  if (fileSizeMB <= 5) {
-    console.log('File is under 5MB, no compression needed');
-    compressedVideoFile = file; // Use original file
-    window.showToast(`Video ready: ${fileSizeMB.toFixed(1)}MB (no compression needed)`, 'success');
+  // Hard limit: 9MB maximum
+  if (fileSizeMB > 9) {
+    window.showToast(`File too large: ${fileSizeMB.toFixed(1)}MB. Maximum allowed: 9MB`, 'error');
+    input.value = ''; // Clear the input
     return;
   }
 
-  // Show compression progress UI for large files
+  // Use Edge Function for secure upload
   showCompressionProgressUI();
-  disableSubmitButton('Compressing video...');
+  disableSubmitButton('Uploading video...');
 
   try {
-    const result = await compressVideo(file, {
-      maxSizeMB: 5, // Only compress if over 5MB
-      maxWidthOrHeight: 1920, // Higher resolution
-      quality: 0.85, // Better quality
-      fileType: 'video/mp4'
+    updateCompressionProgress(10, 'Validating file...');
+    updateCompressionProgress(30, 'Authenticating...');
+    
+    const uploadResult = await secureEdgeFunctionUpload(file, {
+      ...DEFAULT_VIDEO_OPTIONS,
+      maxSizeMB: 9 // Allow up to 9MB
     });
 
-    if (result.error) {
-      window.showToast(`Video compression failed: ${result.error}`, 'error');
+    if (uploadResult.error) {
+      window.showToast(`Upload failed: ${uploadResult.error}`, 'error');
       hideCompressionProgress();
       enableSubmitButton();
       return;
     }
 
-    compressedVideoFile = result.file;
+    updateCompressionProgress(80, 'Processing upload...');
+    updateCompressionProgress(100, 'Upload complete!');
+    
+    // Store the uploaded URL to use in form submission
+    compressedVideoFile = null; // Clear compressed file
+    (document.getElementById('uploaded-video-url') as HTMLInputElement).value = uploadResult.url!;
     
     // Update compression info
     const compressionInfo = document.getElementById('compression-info');
-    if (compressionInfo && result.file) {
-      if (result.compressionRatio === 1) {
-        compressionInfo.textContent = `File size OK: ${(result.originalSize / (1024 * 1024)).toFixed(1)}MB (no compression needed)`;
-      } else {
-        const savedMB = (result.originalSize - result.compressedSize) / (1024 * 1024);
-        compressionInfo.textContent = `Compressed: ${(result.compressedSize / (1024 * 1024)).toFixed(1)}MB (saved ${savedMB.toFixed(1)}MB)`;
-      }
+    if (compressionInfo) {
+      compressionInfo.textContent = `Uploaded: ${fileSizeMB.toFixed(1)}MB - Secure Edge Function`;
     }
 
-    // Complete progress bar
-    updateCompressionProgress(100, result.compressionRatio === 1 ? 'File ready!' : 'Compression complete!');
-    
     setTimeout(() => {
       hideCompressionProgress();
       enableSubmitButton();
-    }, 2000);
+    }, 1000);
 
-    console.log('Video processing successful:', result);
+    console.log('Edge Function upload successful:', uploadResult);
+    window.showToast(`Video uploaded successfully: ${fileSizeMB.toFixed(1)}MB`, 'success');
     
   } catch (error) {
-    console.error('Video processing error:', error);
-    window.showToast(`Video processing failed: ${error}`, 'error');
+    console.error('Direct upload error:', error);
+    window.showToast(`Upload failed: ${error}`, 'error');
     hideCompressionProgress();
     enableSubmitButton();
   }
