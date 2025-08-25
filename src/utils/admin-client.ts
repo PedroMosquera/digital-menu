@@ -28,7 +28,10 @@ export function initializeAdminDashboard() {
   // Intercept form submission to compress video first
   const form = document.getElementById('dish-form') as HTMLFormElement;
   if (form) {
+    // Remove any existing action attribute to prevent default submission
+    form.removeAttribute('action');
     form.addEventListener('submit', handleFormSubmitWithCompression);
+    console.log('Form event handler attached and action removed');
   }
 
   // Edit dish functionality
@@ -248,10 +251,12 @@ async function handleFormSubmitWithCompression(event: Event) {
     submitButton.textContent = 'Saving dish...';
     submitButton.disabled = true;
     
-    console.log('Submitting to:', form.action);
+    // Submit to the current page (admin index) since we removed the action attribute
+    const submitUrl = window.location.pathname;
+    console.log('Submitting to:', submitUrl);
     
     // Submit the modified FormData via fetch instead of form.submit()
-    const response = await fetch(form.action, {
+    const response = await fetch(submitUrl, {
       method: 'POST',
       body: formData
     });
