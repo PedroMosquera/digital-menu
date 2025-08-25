@@ -20,7 +20,9 @@ export interface FormProcessingResult {
 }
 
 export async function processCreateDish(formData: FormData): Promise<FormProcessingResult> {
-  console.log('Processing create dish:', formData);
+  console.log('=== DISH CREATE START ===');
+  console.log('FormData entries:', Array.from(formData.entries()).map(([key, value]) => [key, value instanceof File ? `File(${value.name}, ${value.size}bytes)` : value]));
+  
   const title = formData.get('title') as string;
   const description = formData.get('description') as string;
   const price = parseFloat(formData.get('price') as string);
@@ -28,35 +30,62 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
   const imageFile = formData.get('image') as File;
   const videoFile = formData.get('video') as File;
 
+  console.log('Parsed fields:', { title, description, price, section });
+  console.log('Image file:', imageFile ? `${imageFile.name} (${imageFile.size} bytes, ${imageFile.type})` : 'none');
+  console.log('Video file:', videoFile ? `${videoFile.name} (${videoFile.size} bytes, ${videoFile.type})` : 'none');
+
   if (!title || !description || isNaN(price) || !section) {
+    console.log('Validation failed - missing required fields');
     return { success: false, error: 'Please fill in all required fields' };
   }
-  console.log('Processing create dish:', { title, description, price, section, imageFile, videoFile });
+  
+  console.log('Validation passed, proceeding with file uploads...');
 
   try {
     let image_url = '';
     let video_url = '';
 
     if (imageFile && imageFile.size > 0) {
+      console.log('Starting image upload...');
       const imageResult = await uploadFile(imageFile, 'images');
+      console.log('Image upload completed:', imageResult);
       if (imageResult.error) {
+        console.error('Image upload failed:', imageResult.error);
         return { success: false, error: `Image upload failed: ${imageResult.error}` };
       }
       image_url = imageResult.url!;
+      console.log('Image URL set:', image_url);
     }
 
     if (videoFile && videoFile.size > 0) {
-      console.log('Uploading video...');
-      const videoResult = await uploadFile(videoFile, 'videos');
-      console.log('Video upload result:', videoResult);
-      if (videoResult.error) {
-        console.error('Video upload failed:', videoResult.error);
-        if (image_url) await deleteFile(image_url);
-        return { success: false, error: `Video upload failed: ${videoResult.error}` };
+      console.log('Starting video upload...');
+      console.log('Video file details:', { name: videoFile.name, size: videoFile.size, type: videoFile.type });
+      
+      try {
+        const videoResult = await uploadFile(videoFile, 'videos');
+        console.log('Video upload completed:', videoResult);
+        
+        if (videoResult.error) {
+          console.error('Video upload failed with error:', videoResult.error);
+          if (image_url) {
+            console.log('Cleaning up image due to video failure...');
+            await deleteFile(image_url);
+          }
+          return { success: false, error: `Video upload failed: ${videoResult.error}` };
+        }
+        video_url = videoResult.url!;
+        console.log('Video URL set:', video_url);
+      } catch (videoError) {
+        console.error('Video upload threw exception:', videoError);
+        if (image_url) {
+          console.log('Cleaning up image due to video exception...');
+          await deleteFile(image_url);
+        }
+        return { success: false, error: `Video upload exception: ${videoError}` };
       }
-      video_url = videoResult.url!;
     }
 
+    console.log('Creating dish data object...');
     const dishData = {
       id: crypto.randomUUID(),
       title,
@@ -67,22 +96,28 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       video_url,
     };
 
-    console.log('Inserting dish data:', dishData);
+    console.log('Dish data created:', dishData);
+    console.log('Attempting database insert...');
 
     const { error: insertError } = await supabase
       .from('dishes')
       .insert(dishData);
 
     if (insertError) {
-      console.error('Insert error:', insertError);
+      console.error('Database insert failed:', insertError);
+      console.log('Cleaning up uploaded files...');
       if (image_url) await deleteFile(image_url);
       if (video_url) await deleteFile(video_url);
       return { success: false, error: `Failed to create dish: ${insertError.message}` };
     }
 
+    console.log('Database insert successful!');
+    console.log('=== DISH CREATE SUCCESS ===');
     return { success: true, redirectUrl: '/admin?created=true' };
   } catch (error) {
-    console.error('Unexpected error:', error);
+    console.error('=== DISH CREATE EXCEPTION ===');
+    console.error('Unexpected error in processCreateDish:', error);
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     return { success: false, error: 'An unexpected error occurred during creation' };
   }
 }

@@ -62,7 +62,11 @@ export async function signOut() {
  * Upload file to Supabase storage
  */
 export async function uploadFile(file: File, folder: 'images' | 'videos'): Promise<{ url: string | null; error: string | null }> {
+  console.log(`=== UPLOAD FILE START (${folder}) ===`);
+  console.log('File details:', { name: file.name, size: file.size, type: file.type });
+  
   if (!file) {
+    console.log('No file provided');
     return { url: null, error: 'No file provided' };
   }
 
@@ -70,22 +74,38 @@ export async function uploadFile(file: File, folder: 'images' | 'videos'): Promi
   const fileExt = file.name.split('.').pop();
   const fileName = `${crypto.randomUUID()}.${fileExt}`;
   const filePath = `${folder}/${fileName}`;
+  
+  console.log('Generated file path:', filePath);
+  console.log('Starting Supabase storage upload...');
 
-  // Upload file
-  const { error: uploadError } = await supabase.storage
-    .from('assets')
-    .upload(filePath, file);
+  try {
+    // Upload file
+    const { error: uploadError } = await supabase.storage
+      .from('assets')
+      .upload(filePath, file);
 
-  if (uploadError) {
-    return { url: null, error: uploadError.message };
+    if (uploadError) {
+      console.error('Supabase upload error:', uploadError);
+      return { url: null, error: uploadError.message };
+    }
+
+    console.log('Upload successful, getting public URL...');
+
+    // Get public URL
+    const { data } = supabase.storage
+      .from('assets')
+      .getPublicUrl(filePath);
+
+    console.log('Public URL generated:', data.publicUrl);
+    console.log(`=== UPLOAD FILE SUCCESS (${folder}) ===`);
+    
+    return { url: data.publicUrl, error: null };
+  } catch (error) {
+    console.error(`=== UPLOAD FILE EXCEPTION (${folder}) ===`);
+    console.error('Upload threw exception:', error);
+    console.error('Exception stack:', error instanceof Error ? error.stack : 'No stack trace');
+    return { url: null, error: `Upload exception: ${error}` };
   }
-
-  // Get public URL
-  const { data } = supabase.storage
-    .from('assets')
-    .getPublicUrl(filePath);
-
-  return { url: data.publicUrl, error: null };
 }
 
 /**
