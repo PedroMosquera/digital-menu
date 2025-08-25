@@ -190,19 +190,56 @@ async function handleFormSubmitWithCompression(event: Event) {
   const form = event.target as HTMLFormElement;
   const formData = new FormData(form);
   
+  // Log all FormData entries BEFORE modification
+  console.log('FormData BEFORE modification:');
+  for (const [key, value] of formData.entries()) {
+    if (value instanceof File) {
+      console.log(`  ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`);
+    } else {
+      console.log(`  ${key}: ${value}`);
+    }
+  }
+  
   // Check if video was uploaded via Edge Function
   const uploadedVideoUrl = (document.getElementById('uploaded-video-url') as HTMLInputElement).value;
+  console.log('Uploaded video URL from hidden input:', uploadedVideoUrl);
+  
   if (uploadedVideoUrl) {
-    console.log('Video already uploaded via Edge Function:', uploadedVideoUrl);
+    console.log('Video already uploaded via Edge Function - removing from FormData');
     
     // CRITICAL: Remove video file from FormData to prevent sending to Netlify
     const videoFile = formData.get('video') as File;
     if (videoFile && videoFile.size > 0) {
-      console.log('Removing video file from FormData:', videoFile.name, videoFile.size);
+      console.log('FOUND VIDEO FILE IN FORMDATA:', videoFile.name, videoFile.size, 'bytes');
       formData.delete('video'); // Remove the video file completely
-      console.log('Video file removed from FormData - only URL will be sent');
+      console.log('VIDEO FILE DELETED from FormData');
+    } else {
+      console.log('No video file found in FormData or file is empty');
+    }
+  } else {
+    console.log('No uploaded video URL found - video will be processed normally');
+  }
+  
+  // Log all FormData entries AFTER modification
+  console.log('FormData AFTER modification:');
+  for (const [key, value] of formData.entries()) {
+    if (value instanceof File) {
+      console.log(`  ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`);
+    } else {
+      console.log(`  ${key}: ${value}`);
     }
   }
+  
+  // Calculate total payload size
+  let totalSize = 0;
+  for (const [key, value] of formData.entries()) {
+    if (value instanceof File) {
+      totalSize += value.size;
+    } else {
+      totalSize += new Blob([value.toString()]).size;
+    }
+  }
+  console.log('Total FormData payload size:', totalSize, 'bytes (', (totalSize / 1024 / 1024).toFixed(2), 'MB)');
 
   const submitButton = document.getElementById('submit-button') as HTMLButtonElement;
   const originalText = submitButton.textContent;
@@ -211,22 +248,30 @@ async function handleFormSubmitWithCompression(event: Event) {
     submitButton.textContent = 'Saving dish...';
     submitButton.disabled = true;
     
+    console.log('Submitting to:', form.action);
+    
     // Submit the modified FormData via fetch instead of form.submit()
     const response = await fetch(form.action, {
       method: 'POST',
       body: formData
     });
     
+    console.log('Response status:', response.status);
+    console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+    
     if (response.ok) {
       // Redirect on success
       const result = await response.text();
+      console.log('Response body preview:', result.substring(0, 200));
       if (result.includes('created=true')) {
         window.location.href = '/admin?created=true';
       } else {
         window.location.href = '/admin';
       }
     } else {
-      throw new Error(`Server responded with ${response.status}`);
+      const errorText = await response.text();
+      console.error('Server error response:', errorText);
+      throw new Error(`Server responded with ${response.status}: ${errorText}`);
     }
     
   } catch (error) {
