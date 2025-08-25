@@ -188,17 +188,19 @@ async function handleFormSubmitWithCompression(event: Event) {
   console.log('=== FORM SUBMIT WITH EDGE FUNCTION ===');
   
   const form = event.target as HTMLFormElement;
+  const formData = new FormData(form);
   
   // Check if video was uploaded via Edge Function
   const uploadedVideoUrl = (document.getElementById('uploaded-video-url') as HTMLInputElement).value;
   if (uploadedVideoUrl) {
     console.log('Video already uploaded via Edge Function:', uploadedVideoUrl);
-    // Ensure video input is not included in form submission
-    const videoInput = document.getElementById('dish-video') as HTMLInputElement;
-    if (videoInput.hasAttribute('name')) {
-      videoInput.removeAttribute('name');
-      videoInput.value = ''; // Clear the file input completely
-      console.log('Removed video input name attribute and cleared value to prevent Netlify upload');
+    
+    // CRITICAL: Remove video file from FormData to prevent sending to Netlify
+    const videoFile = formData.get('video') as File;
+    if (videoFile && videoFile.size > 0) {
+      console.log('Removing video file from FormData:', videoFile.name, videoFile.size);
+      formData.delete('video'); // Remove the video file completely
+      console.log('Video file removed from FormData - only URL will be sent');
     }
   }
 
@@ -209,9 +211,23 @@ async function handleFormSubmitWithCompression(event: Event) {
     submitButton.textContent = 'Saving dish...';
     submitButton.disabled = true;
     
-    // Submit form normally (let Astro handle it)
-    form.removeEventListener('submit', handleFormSubmitWithCompression);
-    form.submit();
+    // Submit the modified FormData via fetch instead of form.submit()
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: formData
+    });
+    
+    if (response.ok) {
+      // Redirect on success
+      const result = await response.text();
+      if (result.includes('created=true')) {
+        window.location.href = '/admin?created=true';
+      } else {
+        window.location.href = '/admin';
+      }
+    } else {
+      throw new Error(`Server responded with ${response.status}`);
+    }
     
   } catch (error) {
     console.error('Form submission error:', error);
