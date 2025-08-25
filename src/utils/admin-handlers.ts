@@ -20,6 +20,7 @@ export interface FormProcessingResult {
 }
 
 export async function processCreateDish(formData: FormData): Promise<FormProcessingResult> {
+  console.log('Processing create dish:', formData);
   const title = formData.get('title') as string;
   const description = formData.get('description') as string;
   const price = parseFloat(formData.get('price') as string);

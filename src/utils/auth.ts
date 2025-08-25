@@ -34,8 +34,6 @@ export async function signInWithEmailPassword(email: string, password: string) {
     password,
   });
 
-  console.log('Login result:', { data, error });
-
   if (error) {
     console.error('Login error:', error);
     return { user: null, error: error.message };
@@ -46,6 +44,8 @@ export async function signInWithEmailPassword(email: string, password: string) {
     await supabase.auth.signOut();
     return { user: null, error: 'Access denied. Admin privileges required.' };
   }
+
+  console.log('Login successful');
 
   return { user: data.user as AdminUser, error: null };
 }
