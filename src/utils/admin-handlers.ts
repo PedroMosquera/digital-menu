@@ -45,13 +45,6 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
     let image_url = '';
     let video_url = '';
 
-    // Check if video was uploaded directly to Supabase
-    const uploadedVideoUrl = formData.get('uploaded_video_url') as string;
-    if (uploadedVideoUrl) {
-      console.log('Using direct-uploaded video URL:', uploadedVideoUrl);
-      video_url = uploadedVideoUrl;
-    }
-
     if (imageFile && imageFile.size > 0) {
       console.log('Starting image upload...');
       const imageResult = await uploadFile(imageFile, 'images');
@@ -64,9 +57,8 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       console.log('Image URL set:', image_url);
     }
 
-    // Only process video file if not already uploaded directly
-    if (!video_url && videoFile && videoFile.size > 0) {
-      console.log('Starting server-side video upload...');
+    if (videoFile && videoFile.size > 0) {
+      console.log('Starting video upload...');
       console.log('Video file details:', { name: videoFile.name, size: videoFile.size, type: videoFile.type });
       
       try {
