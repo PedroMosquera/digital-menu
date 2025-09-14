@@ -2,7 +2,7 @@
 // No props needed - form is self-contained
 ---
 
-<div class="bg-blue-900/20 border border-blue-700/30 rounded-lg p-6">
+<div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
   <h2 id="form-title" class="text-xl font-serif font-bold text-white mb-4">Add New Dish</h2>
   
   <form id="dish-form" method="POST" enctype="multipart/form-data" class="space-y-4">
@@ -12,7 +12,7 @@
     <input type="hidden" id="existing-video-url" name="existing_video_url" value="" />
 
     <div>
-      <label for="dish-title" class="block text-sm font-medium text-blue-200 mb-2">
+      <label for="dish-title" class="block text-sm font-medium text-gray-300 mb-2">
         Title *
       </label>
       <input
@@ -20,13 +20,13 @@
         id="dish-title"
         name="title"
         required
-        class="w-full px-3 py-2 bg-blue-900/50 border border-blue-700/50 rounded-lg text-white placeholder-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
         placeholder="Enter dish title"
       />
     </div>
 
     <div>
-      <label for="dish-description" class="block text-sm font-medium text-blue-200 mb-2">
+      <label for="dish-description" class="block text-sm font-medium text-gray-300 mb-2">
         Description *
       </label>
       <textarea
@@ -34,14 +34,14 @@
         name="description"
         required
         rows="3"
-        class="w-full px-3 py-2 bg-blue-900/50 border border-blue-700/50 rounded-lg text-white placeholder-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
         placeholder="Enter dish description"
       ></textarea>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
       <div>
-        <label for="dish-price" class="block text-sm font-medium text-blue-200 mb-2">
+        <label for="dish-price" class="block text-sm font-medium text-gray-300 mb-2">
           Price (€) *
         </label>
         <input
@@ -51,20 +51,20 @@
           step="0.01"
           min="0"
           required
-          class="w-full px-3 py-2 bg-blue-900/50 border border-blue-700/50 rounded-lg text-white placeholder-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
           placeholder="0.00"
         />
       </div>
 
       <div>
-        <label for="dish-section" class="block text-sm font-medium text-blue-200 mb-2">
+        <label for="dish-section" class="block text-sm font-medium text-gray-300 mb-2">
           Section *
         </label>
         <select
           id="dish-section"
           name="section"
           required
-          class="w-full px-3 py-2 bg-blue-900/50 border border-blue-700/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
         >
           <option value="">Select section</option>
           <option value="Main Dishes">Main Dishes</option>
@@ -76,7 +76,7 @@
     </div>
 
     <div>
-      <label for="dish-image" class="block text-sm font-medium text-blue-200 mb-2">
+      <label for="dish-image" class="block text-sm font-medium text-gray-300 mb-2">
         Image
       </label>
       <input
@@ -84,12 +84,12 @@
         id="dish-image"
         name="image"
         accept="image/*"
-        class="w-full px-3 py-2 bg-blue-900/50 border border-blue-700/50 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 file:transition-colors"
       />
     </div>
 
     <div>
-      <label for="dish-video" class="block text-sm font-medium text-blue-200 mb-2">
+      <label for="dish-video" class="block text-sm font-medium text-gray-300 mb-2">
         Video
       </label>
       <input
@@ -97,7 +97,7 @@
         id="dish-video"
         name="video"
         accept="video/*"
-        class="w-full px-3 py-2 bg-blue-900/50 border border-blue-700/50 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 file:transition-colors"
       />
     </div>
 
@@ -105,7 +105,7 @@
       <button
         type="submit"
         id="submit-button"
-        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors font-medium"
+        class="flex-1 bg-amber-700 hover:bg-amber-600 text-white py-3 px-6 rounded-lg transition-colors font-medium shadow-lg"
       >
         Create Dish
       </button>

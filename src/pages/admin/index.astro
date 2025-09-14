@@ -83,7 +83,7 @@ const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as A
 ---
 
 <BaseLayout>
-  <div class="min-h-screen bg-gradient-to-b from-black to-blue-950/40 p-4">
+  <div class="min-h-screen bg-gradient-to-b from-black to-gray-900/40 p-4">
     <div class="max-w-7xl mx-auto">
       <AdminHeader adminEmail={adminUser.email || ''} />
       <AdminMessage message={message} error={error} />
@@ -94,7 +94,7 @@ const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as A
       </div>
 
       <div class="mt-8 text-center">
-        <a href="/" class="text-blue-400 hover:text-blue-300">
+        <a href="/" class="text-orange-400 hover:text-orange-300 transition-colors">
           ← View Public Menu
         </a>
       </div>
