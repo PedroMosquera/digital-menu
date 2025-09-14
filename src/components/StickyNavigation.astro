@@ -1,0 +1,72 @@
+---
+export interface NavigationSection {
+  name: string;
+  id: string;
+  itemCount: number;
+}
+
+export interface Props {
+  sections: NavigationSection[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="sticky-navigation sticky top-0 z-20 bg-gradient-to-r from-black via-gray-900 to-amber-900/20 border-b border-amber-800/30 shadow-lg">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex justify-center space-x-1 py-3 overflow-x-auto">
+      {sections.map((section, index) => (
+        <button
+          class="section-nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-amber-600/20 text-gray-300 whitespace-nowrap flex-shrink-0 relative"
+          data-section-id={section.id}
+          data-section-index={index}
+          data-section-name={section.name}
+          type="button"
+          aria-label={`Navigate to ${section.name} section`}
+        >
+          {section.name}
+        </button>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<style>
+  .sticky-navigation {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  
+  .section-nav-btn.active {
+    @apply text-amber-400;
+  }
+  
+  .section-nav-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+    border-radius: 1px;
+  }
+  
+  .section-nav-btn.active:hover {
+    @apply text-amber-300 bg-amber-600/10;
+  }
+  
+  /* Smooth scrollbar for horizontal overflow on mobile */
+  .sticky-navigation .overflow-x-auto::-webkit-scrollbar {
+    height: 2px;
+  }
+  
+  .sticky-navigation .overflow-x-auto::-webkit-scrollbar-track {
+    @apply bg-gray-800/50;
+  }
+  
+  .sticky-navigation .overflow-x-auto::-webkit-scrollbar-thumb {
+    @apply bg-amber-600/50 rounded-full;
+  }
+</style>

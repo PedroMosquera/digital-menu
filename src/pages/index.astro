@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DishCard from '../components/DishCard.astro';
+import StickyNavigation from '../components/StickyNavigation.astro';
 import { fetchDishes, groupDishesBySection } from '../utils/dishes';
 
 const { dishes, error } = await fetchDishes();
@@ -12,52 +13,39 @@ if (error) {
 // Group dishes by section with custom ordering
 const grouped = groupDishesBySection(dishes);
 
+// Prepare navigation sections
+const navigationSections = grouped.map(section => ({
+  name: section.name,
+  id: section.name.toLowerCase().replace(/\s+/g, '-'),
+  itemCount: section.items.length
+}));
 ---
-<BaseLayout>
-  <main class="embla-menu w-full h-[calc(100vh-6rem)] flex flex-col">
-    <!-- Sticky Section Header -->
-    <div class="section-header sticky top-0 z-10 text-center py-3 bg-gradient-to-r from-black via-gray-900 border-y border-amber-800/20 shadow-lg">
-      <h2 id="current-section" class="text-xl font-serif tracking-wide text-white">Main Dishes</h2>
-      <div class="text-sm opacity-75 mt-1 lg:hidden text-amber-200/70">
-        <span id="current-item">1</span> / <span id="total-items">1</span>
-      </div>
-    </div>
-    
-    <!-- Mobile/Tablet Carousel (up to lg breakpoint) -->
-    <div class="embla-horizontal overflow-hidden flex-1 lg:hidden">
-      <div class="embla__container flex h-full">
-        {grouped.map((sec, sectionIndex) => (
-          <section class="embla__slide w-full flex-shrink-0 embla-section h-full" data-section-name={sec.name} data-section-index={sectionIndex}>
-            <!-- Vertical Carousel Container (Items within section) -->
-            <div class="embla-vertical overflow-hidden h-full">
-              <div class="embla__container flex flex-col h-full">
-                {sec.items.map((item, itemIndex) => (
-                  <div class="embla__slide w-full h-full flex-shrink-0 dish-slide" data-item-index={itemIndex}>
-                    <div class="h-full w-full p-2 bg-gradient-to-b from-black to-gray-900/40">
-                      <DishCard {...item} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
-    </div>
 
-    <!-- Desktop Grid Layout (lg breakpoint and above) -->
-    <div class="hidden lg:flex flex-1 overflow-y-auto">
-      <div class="w-full max-w-7xl mx-auto p-4">
-        {grouped.map((sec, sectionIndex) => (
-          <section class="mb-12" data-section-name={sec.name} data-section-index={sectionIndex}>
-            <h3 class="text-2xl font-serif font-bold mb-6 text-center text-white relative">
-              {sec.name}
-              <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-16 h-0.5 bg-gradient-to-r from-transparent via-amber-600/60 to-transparent mt-2"></div>
-            </h3>
-            <div class="grid grid-cols-1 xl:grid-cols-3 2xl:grid-cols-3 gap-6 auto-rows-fr">
-              {sec.items.map((item, itemIndex) => (
-                <div class="dish-item max-w-md mx-auto w-full" data-item-index={itemIndex}>
-                  <div class="h-[600px] p-2 bg-gradient-to-b from-black to-gray-900/40 rounded-xl">
+<BaseLayout>
+  <main class="w-full min-h-screen flex flex-col">
+    <!-- Sticky Section Navigation -->
+    <StickyNavigation sections={navigationSections} />
+
+    <!-- Scrollable Content -->
+    <div class="flex-1 overflow-y-auto">
+      <div class="max-w-7xl mx-auto p-4">
+        {grouped.map((section, sectionIndex) => (
+          <section 
+            class="menu-section mb-16 scroll-mt-20" 
+            id={section.name.toLowerCase().replace(/\s+/g, '-')}
+            data-section-name={section.name}
+            data-section-index={sectionIndex}
+          >
+            <h2 class="text-3xl font-serif font-bold mb-8 text-center text-white relative">
+              {section.name}
+              <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-20 h-0.5 bg-gradient-to-r from-transparent via-amber-600/60 to-transparent mt-3"></div>
+            </h2>
+            
+            <!-- Responsive Grid Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
+              {section.items.map((item, itemIndex) => (
+                <div class="dish-item max-w-md mx-auto w-full">
+                  <div class="h-[500px] md:h-[550px] xl:h-[600px] p-2 bg-gradient-to-b from-black to-gray-900/40 rounded-xl">
                     <DishCard {...item} />
                   </div>
                 </div>
@@ -68,5 +56,6 @@ const grouped = groupDishesBySection(dishes);
       </div>
     </div>
   </main>
+
   <script src="/js/ScrollAnimator.js" is:inline></script>
 </BaseLayout>
