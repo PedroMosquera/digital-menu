@@ -2,7 +2,7 @@
 
 declare global {
   interface Window {
-    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string) => void;
+    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean) => void;
     resetForm: () => void;
     showToast: (message: string, type?: 'success' | 'error') => void;
   }
@@ -18,7 +18,7 @@ export function initializeAdminDashboard() {
   }
 
   // Edit dish functionality
-  window.editDish = function(id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string) {
+  window.editDish = function(id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean) {
     (document.getElementById('form-title') as HTMLElement).textContent = 'Edit Dish';
     (document.getElementById('form-action') as HTMLInputElement).value = 'update';
     (document.getElementById('submit-button') as HTMLElement).textContent = 'Update Dish';
@@ -31,6 +31,11 @@ export function initializeAdminDashboard() {
     (document.getElementById('dish-section') as HTMLSelectElement).value = section;
     (document.getElementById('existing-image-url') as HTMLInputElement).value = imageUrl;
     (document.getElementById('existing-video-url') as HTMLInputElement).value = videoUrl;
+
+    const disabledEl = document.getElementById('dish-disabled') as HTMLInputElement | null;
+    if (disabledEl) {
+      disabledEl.checked = !!disabled;
+    }
     
     (document.getElementById('dish-form') as HTMLElement).scrollIntoView({ behavior: 'smooth' });
     (document.getElementById('dish-title') as HTMLInputElement).focus();
@@ -47,6 +52,11 @@ export function initializeAdminDashboard() {
     (document.getElementById('dish-id') as HTMLInputElement).value = '';
     (document.getElementById('existing-image-url') as HTMLInputElement).value = '';
     (document.getElementById('existing-video-url') as HTMLInputElement).value = '';
+
+    const disabledEl = document.getElementById('dish-disabled') as HTMLInputElement | null;
+    if (disabledEl) {
+      disabledEl.checked = false;
+    }
     
     (document.getElementById('dish-title') as HTMLInputElement).focus();
   }

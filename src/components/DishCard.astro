@@ -5,8 +5,9 @@ export interface Props {
   image: string;
   video?: string;
   price: number;
+  showPrice?: boolean;
 }
-const { title, description, image, video, price } = Astro.props;
+const { title, description, image, video, price, showPrice = true } = Astro.props;
 ---
 <article class="dish-card flex flex-col text-white bg-gradient-to-b from-gray-900/90 to-black/95 rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full transition-all duration-300 hover:scale-105 hover:border-amber-700/30 lg:hover:shadow-2xl lg:hover:shadow-amber-900/10">
   <div class="relative flex-[0_0_75%] min-h-0 lg:flex-1">
@@ -29,9 +30,11 @@ const { title, description, image, video, price } = Astro.props;
         loading="lazy"
       />
     )}
-    <div class="absolute top-3 right-3 bg-black/80 px-3 py-2 rounded-full text-sm lg:text-base font-medium backdrop-blur-sm border border-gray-600/30 opacity-90">
-      {price.toFixed(2)} €
-    </div>
+    {showPrice && (
+      <div class="absolute top-3 right-3 bg-black/80 px-3 py-2 rounded-full text-sm lg:text-base font-medium backdrop-blur-sm border border-gray-600/30 opacity-90">
+        {price.toFixed(2)} €
+      </div>
+    )}
   </div>
   <div class="flex-[1_0_25%] p-4 lg:p-6 bg-gradient-to-t from-black/95 to-transparent">
     <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold mb-2 lg:mb-3 tracking-wide leading-tight">{title}</h2>

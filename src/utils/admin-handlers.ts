@@ -7,6 +7,7 @@ export interface AdminDish {
   description: string;
   price: number;
   section: string;
+  disabled: boolean;
   image: string;
   video?: string;
   image_url: string;
@@ -27,6 +28,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
   const description = formData.get('description') as string;
   const price = parseFloat(formData.get('price') as string);
   const section = formData.get('section') as string;
+  const disabled = formData.get('disabled') != null;
   const imageFile = formData.get('image') as File;
   const videoFile = formData.get('video') as File;
 
@@ -92,6 +94,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       description,
       price,
       section,
+      disabled,
       image_url,
       video_url,
     };
@@ -128,6 +131,7 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
   const description = formData.get('description') as string;
   const price = parseFloat(formData.get('price') as string);
   const section = formData.get('section') as string;
+  const disabled = formData.get('disabled') != null;
   const imageFile = formData.get('image') as File;
   const videoFile = formData.get('video') as File;
 
@@ -162,6 +166,7 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
       description,
       price,
       section,
+      disabled,
       image_url,
       video_url,
     };

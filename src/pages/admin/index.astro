@@ -14,11 +14,15 @@ import AdminHeader from '../../components/admin/AdminHeader.astro';
 import AdminMessage from '../../components/admin/AdminMessage.astro';
 import DishForm from '../../components/admin/DishForm.astro';
 import DishList from '../../components/admin/DishList.astro';
+import MenuSettingsForm from '../../components/admin/MenuSettingsForm.astro';
+import { fetchMenuSettings, upsertMenuSettings } from '../../utils/menu-settings';
 
 const adminUser = await getAuthenticatedAdmin();
 if (!adminUser) {
   return Astro.redirect('/admin/login');
 }
+
+const { settings: menuSettings } = await fetchMenuSettings();
 
 let message = '';
 let error = '';
@@ -44,6 +48,40 @@ if (Astro.request.method === 'POST') {
       result = await processUpdateDish(formData);
     } else if (action === 'delete') {
       result = await processDeleteDish(formData);
+    } else if (action === 'update_menu_settings') {
+      const settingsResult = await upsertMenuSettings(formData);
+      if (settingsResult.success) {
+        return Astro.redirect('/admin?updated=true');
+      }
+      error = settingsResult.error || 'Failed to update menu settings';
+    } else if (action === 'toggle_disabled') {
+      const id = formData.get('id') as string;
+      const disabledRaw = formData.get('disabled') as string;
+      const disabled = disabledRaw === 'true';
+
+      if (!id) {
+        return new Response(JSON.stringify({ success: false, error: 'Missing dish id' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      const { error: toggleError } = await supabase
+        .from('dishes')
+        .update({ disabled })
+        .eq('id', id);
+
+      if (toggleError) {
+        return new Response(JSON.stringify({ success: false, error: toggleError.message }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
     if (result) {
@@ -72,6 +110,7 @@ const mappedDishes: AdminDish[] = (dishesData ?? []).map((d: any) => ({
   description: d.description,
   price: typeof d.price === 'number' ? d.price : parseFloat(d.price ?? '0'),
   section: d.section,
+  disabled: !!d.disabled,
   image: d.image_url,
   video: d.video_url ?? undefined,
   image_url: d.image_url || '',
@@ -91,6 +130,10 @@ const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as A
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <DishForm />
         <DishList dishes={dishes} />
+      </div>
+
+      <div class="mt-8">
+        <MenuSettingsForm settings={menuSettings} />
       </div>
 
       <div class="mt-8 text-center">

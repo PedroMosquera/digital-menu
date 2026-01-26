@@ -9,22 +9,62 @@ const { dishes } = Astro.props;
 ---
 
 <div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
-  <h2 class="text-xl font-serif font-bold text-white mb-4">Existing Dishes</h2>
+  <div class="flex items-center justify-between gap-4 mb-4">
+    <h2 class="text-xl font-serif font-bold text-white">Existing Dishes</h2>
+    <label class="flex items-center gap-3 text-sm text-gray-300 select-none">
+      <span class="whitespace-nowrap">Show hidden dishes</span>
+      <span class="relative inline-flex">
+        <input
+          id="include-disabled-dishes"
+          type="checkbox"
+          class="sr-only peer"
+        />
+        <span class="w-10 h-6 bg-gray-700/70 border border-gray-600/60 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-amber-600/60 peer-checked:bg-amber-700/60 transition-colors"></span>
+        <span class="absolute left-1 top-1 w-4 h-4 bg-white/90 rounded-full transition-transform peer-checked:translate-x-4"></span>
+      </span>
+    </label>
+  </div>
   
   <div class="max-h-[600px] overflow-y-auto">
     {dishes && dishes.length > 0 ? (
       <div class="grid grid-cols-1 gap-4">
         {dishes.map((dish) => (
-          <div class="bg-black/40 border border-gray-600/50 rounded-lg p-4 w-full hover:border-gray-500/50 transition-colors">
+          <div
+            class="bg-black/40 border border-gray-600/50 rounded-lg p-4 w-full hover:border-gray-500/50 transition-colors"
+            data-dish-card
+            data-dish-id={dish.id}
+            data-dish-disabled={dish.disabled ? 'true' : 'false'}
+          >
             <div class="flex justify-between items-start mb-2">
               <div class="flex-1 min-w-0 pr-4">
                 <h3 class="font-semibold text-white truncate">{dish.title}</h3>
                 <p class="text-sm text-gray-400">{dish.section} • €{dish.price}</p>
               </div>
-              <div class="flex gap-3 flex-shrink-0">
+              <div class="flex gap-4 flex-shrink-0 items-center">
+                <label class="flex items-center gap-2 text-xs text-gray-300 select-none">
+                  <span class="whitespace-nowrap">Visible on menu</span>
+                  <span class="relative inline-flex items-center justify-center" data-toggle-container>
+                    <input
+                      type="checkbox"
+                      class="sr-only peer"
+                      data-toggle-disabled
+                      checked={!dish.disabled}
+                      aria-label="Visible on menu"
+                    />
+                    <span class="w-10 h-6 bg-gray-700/70 border border-gray-600/60 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-amber-600/60 peer-checked:bg-amber-700/60 transition-colors"></span>
+                    <span class="absolute left-1 top-1 w-4 h-4 bg-white/90 rounded-full transition-transform peer-checked:translate-x-4"></span>
+                    <span
+                      class="hidden absolute inset-0 items-center justify-center"
+                      data-toggle-spinner
+                      aria-hidden="true"
+                    >
+                      <span class="h-4 w-4 border-2 border-gray-400/60 border-t-amber-600 rounded-full animate-spin"></span>
+                    </span>
+                  </span>
+                </label>
                 <button
                   type="button"
-                  onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}')`}
+                  onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'})`}
                   class="text-blue-400 hover:text-blue-300 text-sm whitespace-nowrap transition-colors"
                 >
                   Edit
@@ -61,3 +101,99 @@ const { dishes } = Astro.props;
     )}
   </div>
 </div>
+
+<script>
+  const includeDisabled = document.getElementById('include-disabled-dishes');
+  const dishCards = Array.from(document.querySelectorAll('[data-dish-card]'));
+
+  function applyDisabledFilter() {
+    const showDisabled = includeDisabled instanceof HTMLInputElement ? includeDisabled.checked : false;
+    dishCards.forEach((card) => {
+      const el = card instanceof HTMLElement ? card : null;
+      if (!el) return;
+      const isDisabled = el.dataset.dishDisabled === 'true';
+      el.style.display = !showDisabled && isDisabled ? 'none' : '';
+    });
+  }
+
+  if (includeDisabled) {
+    includeDisabled.addEventListener('change', applyDisabledFilter);
+  }
+  applyDisabledFilter();
+
+  const debounceTimers = new Map();
+  const inFlight = new Set();
+
+  async function postToggleDisabled(id, disabled) {
+    const fd = new FormData();
+    fd.set('action', 'toggle_disabled');
+    fd.set('id', id);
+    fd.set('disabled', String(disabled));
+
+    const res = await fetch('/admin', {
+      method: 'POST',
+      body: fd,
+    });
+
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.success) {
+      throw new Error(json?.error || 'Failed to update dish');
+    }
+  }
+
+  function setToggleLoading(card: Element, loading: boolean) {
+    const checkbox = card.querySelector('[data-toggle-disabled]');
+    const spinner = card.querySelector('[data-toggle-spinner]');
+    const toggleTrack = checkbox instanceof HTMLElement ? checkbox.nextElementSibling : null;
+    const toggleKnob = toggleTrack instanceof HTMLElement ? toggleTrack.nextElementSibling : null;
+
+    if (checkbox instanceof HTMLElement) checkbox.style.display = loading ? 'none' : '';
+    if (toggleTrack instanceof HTMLElement) toggleTrack.style.display = loading ? 'none' : '';
+    if (toggleKnob instanceof HTMLElement) toggleKnob.style.display = loading ? 'none' : '';
+    if (spinner instanceof HTMLElement) spinner.style.display = loading ? 'flex' : 'none';
+  }
+
+  dishCards.forEach((card) => {
+    const el = card instanceof HTMLElement ? card : null;
+    if (!el) return;
+
+    const id = el.dataset.dishId;
+    const checkbox = card.querySelector('[data-toggle-disabled]');
+    if (!id || !checkbox) return;
+
+    checkbox.addEventListener('change', () => {
+      if (!(checkbox instanceof HTMLInputElement)) return;
+      const visibleOnMenu = checkbox.checked;
+      const nextDisabled = !visibleOnMenu;
+
+      if (inFlight.has(id)) {
+        checkbox.checked = el.dataset.dishDisabled !== 'true';
+        return;
+      }
+
+      const existing = debounceTimers.get(id);
+      if (existing) window.clearTimeout(existing);
+
+      const timer = window.setTimeout(async () => {
+        inFlight.add(id);
+        setToggleLoading(card, true);
+        try {
+          await postToggleDisabled(id, nextDisabled);
+          el.dataset.dishDisabled = nextDisabled ? 'true' : 'false';
+          applyDisabledFilter();
+        } catch (e) {
+          checkbox.checked = el.dataset.dishDisabled !== 'true';
+          const showToast = window['showToast'];
+          if (typeof showToast === 'function') {
+            showToast(e instanceof Error ? e.message : 'Failed to update dish', 'error');
+          }
+        } finally {
+          setToggleLoading(card, false);
+          inFlight.delete(id);
+        }
+      }, 350);
+
+      debounceTimers.set(id, timer);
+    });
+  });
+</script>

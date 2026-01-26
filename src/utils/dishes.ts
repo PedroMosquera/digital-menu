@@ -22,6 +22,7 @@ export async function fetchDishes(): Promise<{ dishes: Dish[]; error: any }> {
   const { data: dishesData, error } = await supabase
     .from('dishes')
     .select('*')
+    .filter('disabled', 'is', false)
     .order('section', { ascending: true })
     .order('title', { ascending: true });
 
@@ -52,7 +53,7 @@ export function groupDishesBySection(dishes: Dish[]): DishSection[] {
   const sections = Array.from(new Set(dishes.map((d) => d.section)));
 
   // Custom section ordering: Main Dishes, Drinks, Desserts, then rest alphabetically
-  const sectionPriority = ['Main Dishes', 'Drinks', 'Desserts'];
+  const sectionPriority = ['Starters', 'Main Dishes', 'Drinks', 'Desserts'];
   const sortedSections = sections.sort((a, b) => {
     const aIndex = sectionPriority.indexOf(a);
     const bIndex = sectionPriority.indexOf(b);
