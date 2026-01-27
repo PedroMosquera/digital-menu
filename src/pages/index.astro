@@ -48,7 +48,7 @@ const navigationSections = grouped.map(section => ({
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
               {section.items.map((item, itemIndex) => (
                 <div class="dish-item max-w-md mx-auto w-full">
-                  <div class="h-[500px] md:h-[550px] xl:h-[600px] p-2 bg-gradient-to-b from-black to-gray-900/40 rounded-xl">
+                  <div class="h-[650px] md:h-[550px] xl:h-[600px] p-2 bg-gradient-to-b from-black to-gray-900/40 rounded-xl">
                     <DishCard {...item} showPrice={menuSettings.showPrices} />
                   </div>
                 </div>

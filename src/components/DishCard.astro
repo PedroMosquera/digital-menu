@@ -10,7 +10,7 @@ export interface Props {
 const { title, description, image, video, price, showPrice = true } = Astro.props;
 ---
 <article class="dish-card flex flex-col text-white bg-gradient-to-b from-gray-900/90 to-black/95 rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full transition-all duration-300 hover:scale-105 hover:border-amber-700/30 lg:hover:shadow-2xl lg:hover:shadow-amber-900/10">
-  <div class="relative flex-[0_0_75%] min-h-0 lg:flex-1">
+  <div class="relative flex-[0_0_62%] min-h-0 lg:flex-1">
     {video ? (
       <video
         src={video}
@@ -36,8 +36,8 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
       </div>
     )}
   </div>
-  <div class="flex-[1_0_25%] p-4 lg:p-6 bg-gradient-to-t from-black/95 to-transparent">
+  <div class="flex-[1_0_25%] p-4 lg:p-6 bg-gradient-to-t from-black/95 to-transparent flex flex-col min-h-0">
     <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold mb-2 lg:mb-3 tracking-wide leading-tight">{title}</h2>
-    <p class="text-base lg:text-base xl:text-lg text-gray-300 leading-relaxed font-['Nunito_Sans'] line-clamp-4 lg:line-clamp-3">{description}</p>
+    <p class="text-base lg:text-base xl:text-lg text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap flex-1 overflow-y-auto">{description}</p>
   </div>
 </article>
