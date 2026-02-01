@@ -65,7 +65,7 @@ const { dishes } = Astro.props;
                 <button
                   type="button"
                   onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'})`}
-                  class="text-blue-400 hover:text-blue-300 text-sm whitespace-nowrap transition-colors"
+                  class="text-amber-400 hover:text-amber-300 text-sm whitespace-nowrap transition-colors"
                 >
                   Edit
                 </button>

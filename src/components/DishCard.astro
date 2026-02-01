@@ -9,8 +9,9 @@ export interface Props {
 }
 const { title, description, image, video, price, showPrice = true } = Astro.props;
 ---
-<article class="dish-card flex flex-col text-white bg-gradient-to-b from-gray-900/90 to-black/95 rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full transition-all duration-300 hover:scale-105 hover:border-amber-700/30 lg:hover:shadow-2xl lg:hover:shadow-amber-900/10">
-  <div class="relative flex-[0_0_62%] min-h-0 lg:flex-1">
+<article class="dish-card relative text-white rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full transition-all duration-300 hover:scale-105 hover:border-amber-700/30 lg:hover:shadow-2xl lg:hover:shadow-amber-900/10">
+  <!-- Full-screen media background -->
+  <div class="absolute inset-0 w-full h-full" data-media-bg>
     {video ? (
       <video
         src={video}
@@ -30,14 +31,50 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
         loading="lazy"
       />
     )}
-    {showPrice && (
-      <div class="absolute top-3 right-3 bg-black/80 px-3 py-2 rounded-full text-sm lg:text-base font-medium backdrop-blur-sm border border-gray-600/30 opacity-90">
-        {price.toFixed(2)} €
-      </div>
-    )}
   </div>
-  <div class="flex-[1_0_25%] p-4 lg:p-6 bg-gradient-to-t from-black/95 to-transparent flex flex-col min-h-0">
-    <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold mb-2 lg:mb-3 tracking-wide leading-tight">{title}</h2>
-    <p class="text-base lg:text-base xl:text-lg text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap flex-1 overflow-y-auto">{description}</p>
+
+  <!-- Opacity overlay when text is expanded (hidden by default) -->
+  <div class="absolute inset-0 bg-black/60 z-[5] opacity-0 transition-opacity duration-300 pointer-events-none" data-overlay></div>
+
+  <!-- Price badge overlay (top right) -->
+  {showPrice && (
+    <div class="absolute top-3 right-3 bg-black/80 px-3 py-2 rounded-full text-sm lg:text-base font-medium backdrop-blur-sm border border-gray-600/30 opacity-90 z-10">
+      {price.toFixed(2)} €
+    </div>
+  )}
+
+  <!-- Text overlay at bottom (expandable) -->
+  <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10 cursor-pointer transition-all duration-300" data-text-container>
+    <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2">{title}</h2>
+    <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300" data-description>{description}</p>
   </div>
 </article>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const cards = document.querySelectorAll('.dish-card');
+    
+    cards.forEach(card => {
+      const textContainer = card.querySelector('[data-text-container]');
+      const description = card.querySelector('[data-description]');
+      const overlay = card.querySelector('[data-overlay]');
+      let isExpanded = false;
+      
+      if (!textContainer || !description || !overlay) return;
+      
+      textContainer.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        
+        if (isExpanded) {
+          // Expand: remove line-clamp and show overlay
+          description.classList.remove('line-clamp-3', 'lg:line-clamp-4');
+          (overlay as HTMLElement).style.opacity = '1';
+        } else {
+          // Collapse: restore line-clamp and hide overlay
+          description.classList.add('line-clamp-3', 'lg:line-clamp-4');
+          (overlay as HTMLElement).style.opacity = '0';
+        }
+      });
+    });
+  });
+</script>
