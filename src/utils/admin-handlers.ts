@@ -116,7 +116,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
 
     console.log('Database insert successful!');
     console.log('=== DISH CREATE SUCCESS ===');
-    return { success: true, redirectUrl: '/admin?created=true' };
+    return { success: true, redirectUrl: '/admin?dish_created=true' };
   } catch (error) {
     console.error('=== DISH CREATE EXCEPTION ===');
     console.error('Unexpected error in processCreateDish:', error);
@@ -180,7 +180,7 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
       return { success: false, error: `Failed to update dish: ${updateError.message}` };
     }
 
-    return { success: true, redirectUrl: '/admin?updated=true' };
+    return { success: true, redirectUrl: '/admin?dish_updated=true' };
   } catch (error) {
     return { success: false, error: 'An unexpected error occurred during update' };
   }
@@ -204,15 +204,16 @@ export async function processDeleteDish(formData: FormData): Promise<FormProcess
       return { success: false, error: `Failed to delete dish: ${deleteError.message}` };
     }
 
-    return { success: true, redirectUrl: '/admin?deleted=true' };
+    return { success: true, redirectUrl: '/admin?dish_deleted=true' };
   } catch (error) {
     return { success: false, error: 'An unexpected error occurred during deletion' };
   }
 }
 
 export function getSuccessMessage(url: URL): string {
-  if (url.searchParams.get('created') === 'true') return 'Dish created successfully!';
-  if (url.searchParams.get('updated') === 'true') return 'Dish updated successfully!';
-  if (url.searchParams.get('deleted') === 'true') return 'Dish deleted successfully!';
+  if (url.searchParams.get('dish_created') === 'true') return 'Dish created successfully!';
+  if (url.searchParams.get('dish_updated') === 'true') return 'Dish updated successfully!';
+  if (url.searchParams.get('dish_deleted') === 'true') return 'Dish deleted successfully!';
+  if (url.searchParams.get('settings_updated') === 'true') return 'Menu settings updated successfully!';
   return '';
 }

@@ -51,7 +51,7 @@ if (Astro.request.method === 'POST') {
     } else if (action === 'update_menu_settings') {
       const settingsResult = await upsertMenuSettings(formData);
       if (settingsResult.success) {
-        return Astro.redirect('/admin?updated=true');
+        return Astro.redirect('/admin?settings_updated=true');
       }
       error = settingsResult.error || 'Failed to update menu settings';
     } else if (action === 'toggle_disabled') {
