@@ -6,6 +6,28 @@ interface Props {
 }
 
 const { dishes } = Astro.props;
+
+// Group dishes by section manually to preserve AdminDish type
+const groupedDishes = dishes.reduce((acc, dish) => {
+  const existingGroup = acc.find(g => g.name === dish.section);
+  if (existingGroup) {
+    existingGroup.items.push(dish);
+  } else {
+    acc.push({ name: dish.section, items: [dish] });
+  }
+  return acc;
+}, [] as Array<{ name: string; items: AdminDish[] }>);
+
+// Sort groups by predefined order
+const sectionOrder = ['Starters', 'Main Dishes', 'Desserts', 'Drinks', 'Appetizers'];
+groupedDishes.sort((a, b) => {
+  const aIndex = sectionOrder.indexOf(a.name);
+  const bIndex = sectionOrder.indexOf(b.name);
+  if (aIndex === -1 && bIndex === -1) return a.name.localeCompare(b.name);
+  if (aIndex === -1) return 1;
+  if (bIndex === -1) return -1;
+  return aIndex - bIndex;
+});
 ---
 
 <div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
@@ -24,74 +46,124 @@ const { dishes } = Astro.props;
       </span>
     </label>
   </div>
-  
-  <div class="max-h-[600px] overflow-y-auto">
-    {dishes && dishes.length > 0 ? (
-      <div class="grid grid-cols-1 gap-4">
-        {dishes.map((dish) => (
-          <div
-            class="bg-black/40 border border-gray-600/50 rounded-lg p-4 w-full hover:border-gray-500/50 transition-colors"
-            data-dish-card
-            data-dish-id={dish.id}
-            data-dish-disabled={dish.disabled ? 'true' : 'false'}
+
+  <!-- Section Navigation -->
+  {groupedDishes.length > 1 && (
+    <div class="mb-4 flex flex-wrap gap-2">
+      {groupedDishes.map((group) => {
+        const visibleCount = group.items.filter(d => !d.disabled).length;
+        const hiddenCount = group.items.filter(d => d.disabled).length;
+        return (
+          <button
+            type="button"
+            class="px-3 py-1.5 text-sm bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 rounded-lg border border-gray-600/30 transition-colors"
+            data-scroll-to-section={group.name.toLowerCase().replace(/\s+/g, '-')}
+            data-section-visible-count={visibleCount}
+            data-section-hidden-count={hiddenCount}
           >
-            <div class="flex justify-between items-start mb-2">
-              <div class="flex-1 min-w-0 pr-4">
-                <h3 class="font-semibold text-white truncate">{dish.title}</h3>
-                <p class="text-sm text-gray-400">{dish.section} • €{dish.price}</p>
-              </div>
-              <div class="flex gap-4 flex-shrink-0 items-center">
-                <label class="flex items-center gap-2 text-xs text-gray-300 select-none">
-                  <span class="whitespace-nowrap">Visible on menu</span>
-                  <span class="relative inline-flex items-center justify-center" data-toggle-container>
-                    <input
-                      type="checkbox"
-                      class="sr-only peer"
-                      data-toggle-disabled
-                      checked={!dish.disabled}
-                      aria-label="Visible on menu"
-                    />
-                    <span class="w-10 h-6 bg-gray-700/70 border border-gray-600/60 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-amber-600/60 peer-checked:bg-amber-700/60 transition-colors"></span>
-                    <span class="absolute left-1 top-1 w-4 h-4 bg-white/90 rounded-full transition-transform peer-checked:translate-x-4"></span>
-                    <span
-                      class="hidden absolute inset-0 items-center justify-center"
-                      data-toggle-spinner
-                      aria-hidden="true"
-                    >
-                      <span class="h-4 w-4 border-2 border-gray-400/60 border-t-amber-600 rounded-full animate-spin"></span>
-                    </span>
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'})`}
-                  class="text-amber-400 hover:text-amber-300 text-sm whitespace-nowrap transition-colors"
+            <span data-nav-text>{group.name} ({group.items.length})</span>
+          </button>
+        );
+      })}
+    </div>
+  )}
+  
+  <div class="max-h-[600px] overflow-y-auto" id="dishes-container">
+    {groupedDishes && groupedDishes.length > 0 ? (
+      <div class="space-y-6">
+        {groupedDishes.map((group) => (
+          <div 
+            class="section-group" 
+            data-section={group.name}
+            id={`section-${group.name.toLowerCase().replace(/\s+/g, '-')}`}
+          >
+            <h3 class="text-xl font-serif font-bold text-amber-400 mb-4 pb-3 pt-2 px-3 -mx-3 border-b-2 border-amber-600/30 sticky top-0 bg-gradient-to-b from-gray-900 to-gray-900/95 backdrop-blur-sm z-10 shadow-sm">
+              {group.name}
+            </h3>
+            <div class="grid grid-cols-1 gap-3 sortable-list" data-section-name={group.name}>
+              {group.items.every(d => d.disabled) && (
+                <div class="empty-section-message hidden py-6 px-4 text-center bg-gray-800/20 rounded-lg border border-gray-700/30">
+                  <p class="text-gray-400 text-sm">
+                    <span class="inline-block mb-1">👁️‍🗨️</span><br />
+                    All dishes in this section are hidden.<br />
+                    <span class="text-xs text-gray-500">Toggle "Show hidden dishes" to view them.</span>
+                  </p>
+                </div>
+              )}
+              {group.items.map((dish) => (
+                <div
+                  class="bg-black/40 border border-gray-600/50 rounded-lg p-4 w-full hover:border-gray-500/50 transition-colors cursor-move"
+                  data-dish-card
+                  data-dish-id={dish.id}
+                  data-dish-section={dish.section}
+                  data-dish-disabled={dish.disabled ? 'true' : 'false'}
+                  draggable="true"
                 >
-                  Edit
-                </button>
-                <form method="POST" class="inline">
-                  <input type="hidden" name="action" value="delete" />
-                  <input type="hidden" name="id" value={dish.id} />
-                  <input type="hidden" name="image_url" value={dish.image_url || ''} />
-                  <input type="hidden" name="video_url" value={dish.video_url || ''} />
-                  <button
-                    type="submit"
-                    onclick="return confirm('Are you sure you want to delete this dish?')"
-                    class="text-red-400 hover:text-red-300 text-sm whitespace-nowrap transition-colors"
-                  >
-                    Delete
-                  </button>
-                </form>
-              </div>
-            </div>
-            <p class="text-sm text-gray-300 mb-3 leading-relaxed">{dish.description}</p>
-            <div class="flex gap-2 text-xs">
-              {dish.image_url && (
-                <span class="bg-gray-800/50 text-gray-300 px-2 py-1 rounded border border-gray-600/30 text-xs">📷 Image</span>
-              )}
-              {dish.video_url && (
-                <span class="bg-gray-800/50 text-gray-300 px-2 py-1 rounded border border-gray-600/30 text-xs">🎥 Video</span>
-              )}
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-gray-500 cursor-grab active:cursor-grabbing" title="Drag to reorder">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M7 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM7 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM7 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                      </svg>
+                    </span>
+                    <div class="flex-1 min-w-0">
+                      <h4 class="font-semibold text-white truncate">{dish.title}</h4>
+                      <p class="text-sm text-gray-400">€{dish.price}</p>
+                    </div>
+                    <div class="flex gap-4 flex-shrink-0 items-center">
+                      <label class="flex items-center gap-2 text-xs text-gray-300 select-none">
+                        <span class="whitespace-nowrap">Visible on menu</span>
+                        <span class="relative inline-flex items-center justify-center" data-toggle-container>
+                          <input
+                            type="checkbox"
+                            class="sr-only peer"
+                            data-toggle-disabled
+                            checked={!dish.disabled}
+                            aria-label="Visible on menu"
+                          />
+                          <span class="w-10 h-6 bg-gray-700/70 border border-gray-600/60 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-amber-600/60 peer-checked:bg-amber-700/60 transition-colors"></span>
+                          <span class="absolute left-1 top-1 w-4 h-4 bg-white/90 rounded-full transition-transform peer-checked:translate-x-4"></span>
+                          <span
+                            class="hidden absolute inset-0 items-center justify-center"
+                            data-toggle-spinner
+                            aria-hidden="true"
+                          >
+                            <span class="h-4 w-4 border-2 border-gray-400/60 border-t-amber-600 rounded-full animate-spin"></span>
+                          </span>
+                        </span>
+                      </label>
+                      <button
+                        type="button"
+                        onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}',' '${dish.description.replace(/'/g, "\\'")}',' ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'})`}
+                        class="text-amber-400 hover:text-amber-300 text-sm whitespace-nowrap transition-colors"
+                      >
+                        Edit
+                      </button>
+                      <form method="POST" class="inline">
+                        <input type="hidden" name="action" value="delete" />
+                        <input type="hidden" name="id" value={dish.id} />
+                        <input type="hidden" name="image_url" value={dish.image_url || ''} />
+                        <input type="hidden" name="video_url" value={dish.video_url || ''} />
+                        <button
+                          type="submit"
+                          onclick="return confirm('Are you sure you want to delete this dish?')"
+                          class="text-red-400 hover:text-red-300 text-sm whitespace-nowrap transition-colors"
+                        >
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                  <p class="text-sm text-gray-300 mb-3 leading-relaxed">{dish.description}</p>
+                  <div class="flex gap-2 text-xs">
+                    {dish.image_url && (
+                      <span class="bg-gray-800/50 text-gray-300 px-2 py-1 rounded border border-gray-600/30 text-xs">📷 Image</span>
+                    )}
+                    {dish.video_url && (
+                      <span class="bg-gray-800/50 text-gray-300 px-2 py-1 rounded border border-gray-600/30 text-xs">🎥 Video</span>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         ))}
@@ -103,16 +175,74 @@ const { dishes } = Astro.props;
 </div>
 
 <script>
+  // Section navigation
+  const scrollButtons = document.querySelectorAll('[data-scroll-to-section]');
+  const dishesContainer = document.getElementById('dishes-container');
+  
+  scrollButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const sectionId = button.getAttribute('data-scroll-to-section');
+      const section = document.getElementById(`section-${sectionId}`);
+      if (section && dishesContainer) {
+        const offset = section.offsetTop - dishesContainer.offsetTop;
+        dishesContainer.scrollTo({ top: offset, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Disabled filter
   const includeDisabled = document.getElementById('include-disabled-dishes');
   const dishCards = Array.from(document.querySelectorAll('[data-dish-card]'));
 
   function applyDisabledFilter() {
     const showDisabled = includeDisabled instanceof HTMLInputElement ? includeDisabled.checked : false;
+    
+    // Hide/show dish cards
     dishCards.forEach((card) => {
       const el = card instanceof HTMLElement ? card : null;
       if (!el) return;
       const isDisabled = el.dataset.dishDisabled === 'true';
       el.style.display = !showDisabled && isDisabled ? 'none' : '';
+    });
+
+    // Update empty section messages and navigation counts
+    const sections = document.querySelectorAll('.section-group');
+    sections.forEach((section) => {
+      if (!(section instanceof HTMLElement)) return;
+      
+      const sectionName = section.dataset.section;
+      const sortableList = section.querySelector('.sortable-list');
+      const emptyMessage = section.querySelector('.empty-section-message');
+      
+      if (!sortableList) return;
+      
+      // Count visible dishes in this section
+      const visibleDishes = Array.from(sortableList.querySelectorAll('[data-dish-card]')).filter((card) => {
+        if (!(card instanceof HTMLElement)) return false;
+        return card.style.display !== 'none';
+      });
+      
+      // Show/hide empty message
+      if (emptyMessage instanceof HTMLElement) {
+        emptyMessage.style.display = visibleDishes.length === 0 ? 'block' : 'none';
+      }
+      
+      // Update navigation button count
+      const navButton = document.querySelector(`[data-scroll-to-section="${sectionName?.toLowerCase().replace(/\\s+/g, '-')}"]`);
+      if (navButton instanceof HTMLElement) {
+        const navText = navButton.querySelector('[data-nav-text]');
+        const visibleCount = navButton.dataset.sectionVisibleCount || '0';
+        const hiddenCount = navButton.dataset.sectionHiddenCount || '0';
+        const totalCount = parseInt(visibleCount) + parseInt(hiddenCount);
+        
+        if (navText) {
+          if (showDisabled) {
+            navText.textContent = `${sectionName} (${totalCount})`;
+          } else {
+            navText.textContent = `${sectionName} (${visibleCount}${hiddenCount !== '0' ? ` + ${hiddenCount} hidden` : ''})`;
+          }
+        }
+      }
     });
   }
 
@@ -121,6 +251,7 @@ const { dishes } = Astro.props;
   }
   applyDisabledFilter();
 
+  // Toggle disabled functionality
   const debounceTimers = new Map();
   const inFlight = new Set();
 
@@ -196,4 +327,116 @@ const { dishes } = Astro.props;
       debounceTimers.set(id, timer);
     });
   });
+
+  // Drag and drop functionality
+  let draggedElement: HTMLElement | null = null;
+  let draggedSection: string | null = null;
+
+  dishCards.forEach((card) => {
+    if (!(card instanceof HTMLElement)) return;
+
+    card.addEventListener('dragstart', (e) => {
+      draggedElement = card;
+      draggedSection = card.dataset.dishSection || null;
+      card.style.opacity = '0.5';
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+      }
+    });
+
+    card.addEventListener('dragend', () => {
+      if (draggedElement) {
+        draggedElement.style.opacity = '1';
+      }
+      draggedElement = null;
+      draggedSection = null;
+    });
+
+    card.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (!draggedElement || draggedElement === card) return;
+      
+      const targetSection = card.dataset.dishSection;
+      if (draggedSection !== targetSection) return; // Only allow within same section
+      
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'move';
+      }
+
+      const container = card.parentElement;
+      if (!container) return;
+
+      const afterElement = getDragAfterElement(container, e.clientY);
+      if (afterElement === null) {
+        container.appendChild(draggedElement);
+      } else {
+        container.insertBefore(draggedElement, afterElement);
+      }
+    });
+
+    card.addEventListener('drop', (e) => {
+      e.preventDefault();
+      saveNewOrder();
+    });
+  });
+
+  function getDragAfterElement(container: HTMLElement, y: number) {
+    const draggableElements = Array.from(container.querySelectorAll('[data-dish-card]:not([style*="opacity: 0.5"])'));
+    
+    return draggableElements.reduce((closest: any, child) => {
+      if (!(child instanceof HTMLElement)) return closest;
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height / 2;
+      
+      if (offset < 0 && offset > closest.offset) {
+        return { offset: offset, element: child };
+      } else {
+        return closest;
+      }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+  }
+
+  async function saveNewOrder() {
+    const sortableLists = document.querySelectorAll('.sortable-list');
+    const orderData: Array<{id: string, section: string, order: number}> = [];
+
+    sortableLists.forEach(list => {
+      const sectionName = list.getAttribute('data-section-name');
+      if (!sectionName) return;
+
+      const cards = list.querySelectorAll('[data-dish-card]');
+      cards.forEach((card, index) => {
+        if (!(card instanceof HTMLElement)) return;
+        const dishId = card.dataset.dishId;
+        if (dishId) {
+          orderData.push({
+            id: dishId,
+            section: sectionName,
+            order: index
+          });
+        }
+      });
+    });
+
+    try {
+      const fd = new FormData();
+      fd.set('action', 'update_dish_order');
+      fd.set('order_data', JSON.stringify(orderData));
+
+      const res = await fetch('/admin', {
+        method: 'POST',
+        body: fd,
+      });
+
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || 'Failed to update order');
+      }
+    } catch (e) {
+      const showToast = window['showToast'];
+      if (typeof showToast === 'function') {
+        showToast(e instanceof Error ? e.message : 'Failed to save dish order', 'error');
+      }
+    }
+  }
 </script>

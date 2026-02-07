@@ -81,6 +81,44 @@ if (Astro.request.method === 'POST') {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
+    } else if (action === 'update_dish_order') {
+      const orderDataRaw = formData.get('order_data') as string;
+      
+      if (!orderDataRaw) {
+        return new Response(JSON.stringify({ success: false, error: 'Missing order data' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      try {
+        const orderData = JSON.parse(orderDataRaw) as Array<{id: string, section: string, order: number}>;
+        
+        // Update each dish with its new display_order
+        for (const item of orderData) {
+          const { error: updateError } = await supabase
+            .from('dishes')
+            .update({ display_order: item.order })
+            .eq('id', item.id);
+
+          if (updateError) {
+            return new Response(JSON.stringify({ success: false, error: updateError.message }), {
+              status: 500,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      } catch (parseError) {
+        return new Response(JSON.stringify({ success: false, error: 'Invalid order data format' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
     }
 
     if (result) {
