@@ -26,7 +26,17 @@ const navigationSections = grouped.map(section => ({
 
 <BaseLayout menuSettings={menuSettings}>
   <main class="w-full h-screen flex flex-col relative overflow-hidden">
-    <nav class="absolute top-4 left-0 right-0 z-30 px-4">
+    <button
+      id="mobile-branding-btn"
+      class="md:hidden fixed top-4 right-4 z-40 w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-gray-600/30 flex items-center justify-center transition-all duration-300"
+      aria-label="Restaurant info"
+    >
+      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+    </button>
+    
+    <nav id="section-nav" class="absolute top-4 left-0 right-0 z-30 px-4 transition-all duration-300">
       <div class="flex justify-center items-center gap-2 md:gap-3 overflow-x-auto scrollbar-hide">
         {navigationSections.map((section, idx) => (
           <button
@@ -87,6 +97,9 @@ const navigationSections = grouped.map(section => ({
     const mobileContainer = document.getElementById('mobile-dish-container');
     const desktopSections = document.querySelectorAll('.menu-section');
     const isMobile = window.innerWidth < 768;
+    const header = document.getElementById('main-header');
+    let lastScrollTop = 0;
+    let isHeaderHidden = false;
 
     function updateActiveNav() {
       if (isMobile && mobileContainer) {
@@ -174,12 +187,54 @@ const navigationSections = grouped.map(section => ({
     });
 
     if (isMobile && mobileContainer) {
-      mobileContainer.addEventListener('scroll', updateActiveNav, { passive: true });
+      mobileContainer.addEventListener('scroll', () => {
+        updateActiveNav();
+        
+        if (header) {
+          const scrollTop = mobileContainer.scrollTop;
+          const scrollDelta = scrollTop - lastScrollTop;
+          
+          if (scrollDelta > 5 && !isHeaderHidden) {
+            header.style.transform = 'translateY(-100%)';
+            isHeaderHidden = true;
+          } else if (scrollDelta < -5 && isHeaderHidden) {
+            header.style.transform = 'translateY(0)';
+            isHeaderHidden = false;
+          }
+          
+          lastScrollTop = scrollTop;
+        }
+      }, { passive: true });
     } else {
       window.addEventListener('scroll', updateActiveNav, { passive: true });
     }
 
     updateActiveNav();
+    
+    const brandingBtn = document.getElementById('mobile-branding-btn');
+    const sectionNav = document.getElementById('section-nav');
+    const menuButton = document.getElementById('site-menu-button');
+    
+    if (brandingBtn && menuButton) {
+      brandingBtn.addEventListener('click', () => {
+        menuButton.click();
+      });
+    }
+    
+    if (isMobile && header && sectionNav) {
+      const adjustNavPosition = () => {
+        if (isHeaderHidden) {
+          sectionNav.style.top = '1rem';
+        } else {
+          const headerHeight = header.offsetHeight;
+          sectionNav.style.top = `${headerHeight + 16}px`;
+        }
+      };
+      
+      const observer = new MutationObserver(adjustNavPosition);
+      observer.observe(header, { attributes: true, attributeFilter: ['style'] });
+      adjustNavPosition();
+    }
   </script>
 
   <style>
