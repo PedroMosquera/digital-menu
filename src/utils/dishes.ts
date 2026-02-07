@@ -24,6 +24,7 @@ export async function fetchDishes(): Promise<{ dishes: Dish[]; error: any }> {
     .select('*')
     .filter('disabled', 'is', false)
     .order('section', { ascending: true })
+    .order('display_order', { ascending: true })
     .order('title', { ascending: true });
 
   if (error) {

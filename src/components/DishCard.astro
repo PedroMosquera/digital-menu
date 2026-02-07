@@ -10,25 +10,31 @@ export interface Props {
 const { title, description, image, video, price, showPrice = true } = Astro.props;
 ---
 <article class="dish-card relative text-white rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full transition-all duration-300 hover:scale-105 hover:border-amber-700/30 lg:hover:shadow-2xl lg:hover:shadow-amber-900/10">
+  <!-- Loading skeleton -->
+  <div class="absolute inset-0 bg-gradient-to-br from-gray-800/80 to-gray-900/80 animate-pulse" data-skeleton>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+  </div>
+
   <!-- Full-screen media background -->
   <div class="absolute inset-0 w-full h-full" data-media-bg>
     {video ? (
       <video
-        src={video}
+        data-src={video}
         poster={image}
         playsinline
         muted
         loop
-        autoplay
-        preload="metadata"
-        class="w-full h-full object-cover"
+        preload="none"
+        class="w-full h-full object-cover opacity-0 transition-opacity duration-500"
+        data-lazy-video
       ></video>
     ) : (
       <img
         src={image}
         alt={title}
-        class="w-full h-full object-cover"
+        class="w-full h-full object-cover opacity-0 transition-opacity duration-500"
         loading="lazy"
+        data-lazy-image
       />
     )}
   </div>
@@ -45,8 +51,16 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
 
   <!-- Text overlay at bottom (expandable) -->
   <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10 cursor-pointer transition-all duration-300" data-text-container>
-    <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2">{title}</h2>
-    <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300" data-description>{description}</p>
+    <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2 line-clamp-2" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.8);">{title}</h2>
+    <div class="relative">
+      <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300 max-h-[400px] overflow-y-auto" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.8);" data-description>{description}</p>
+      <div class="read-more-indicator mt-1 text-xs text-amber-400/80 flex items-center gap-1 transition-opacity duration-200" data-read-more>
+        <span>Read more</span>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </div>
+    </div>
   </div>
 </article>
 
@@ -54,13 +68,70 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
   document.addEventListener('DOMContentLoaded', () => {
     const cards = document.querySelectorAll('.dish-card');
     
+    // Intersection Observer for lazy loading and video control
+    const mediaObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const card = entry.target;
+        const video = card.querySelector('[data-lazy-video]');
+        const image = card.querySelector('[data-lazy-image]');
+        const skeleton = card.querySelector('[data-skeleton]');
+        
+        if (entry.isIntersecting) {
+          // Load media when card enters viewport
+          if (video instanceof HTMLVideoElement) {
+            const src = video.getAttribute('data-src');
+            if (src && !video.src) {
+              video.src = src;
+              video.load();
+              video.addEventListener('loadeddata', () => {
+                video.style.opacity = '1';
+                if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+              }, { once: true });
+            }
+          }
+          
+          if (image instanceof HTMLImageElement) {
+            image.addEventListener('load', () => {
+              image.style.opacity = '1';
+              if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+            }, { once: true });
+          }
+        }
+        
+        // Play/pause video based on visibility (50% threshold)
+        if (video instanceof HTMLVideoElement && video.src) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      });
+    }, { threshold: [0, 0.5, 1], rootMargin: '50px' });
+    
     cards.forEach(card => {
       const textContainer = card.querySelector('[data-text-container]');
       const description = card.querySelector('[data-description]');
       const overlay = card.querySelector('[data-overlay]');
+      const readMoreIndicator = card.querySelector('[data-read-more]');
       let isExpanded = false;
       
+      // Observe card for lazy loading and video control
+      mediaObserver.observe(card);
+      
       if (!textContainer || !description || !overlay) return;
+      
+      // Check if description is actually truncated
+      const checkTruncation = () => {
+        const isOverflowing = description.scrollHeight > description.clientHeight;
+        if (readMoreIndicator instanceof HTMLElement) {
+          readMoreIndicator.style.opacity = isOverflowing && !isExpanded ? '1' : '0';
+        }
+      };
+      
+      // Check truncation on load and resize
+      setTimeout(checkTruncation, 100);
+      window.addEventListener('resize', checkTruncation);
       
       textContainer.addEventListener('click', () => {
         isExpanded = !isExpanded;
@@ -69,10 +140,14 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
           // Expand: remove line-clamp and show overlay
           description.classList.remove('line-clamp-3', 'lg:line-clamp-4');
           (overlay as HTMLElement).style.opacity = '1';
+          if (readMoreIndicator instanceof HTMLElement) {
+            readMoreIndicator.style.opacity = '0';
+          }
         } else {
           // Collapse: restore line-clamp and hide overlay
           description.classList.add('line-clamp-3', 'lg:line-clamp-4');
           (overlay as HTMLElement).style.opacity = '0';
+          setTimeout(checkTruncation, 100);
         }
       });
     });

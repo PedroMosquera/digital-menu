@@ -135,7 +135,8 @@ if (Astro.request.method === 'POST') {
 
 const { data: dishesData, error: fetchError } = await supabase
   .from('dishes')
-  .select('*');
+  .select('*')
+  .order('display_order', { ascending: true });
 
 if (fetchError) {
   error = `Failed to fetch dishes: ${fetchError.message}`;
