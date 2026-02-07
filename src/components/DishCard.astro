@@ -10,24 +10,78 @@ export interface Props {
 const { title, description, image, video, price, showPrice = true } = Astro.props;
 ---
 <article class="dish-card relative text-white rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full transition-all duration-300 hover:scale-105 hover:border-amber-700/30 lg:hover:shadow-2xl lg:hover:shadow-amber-900/10">
-  <!-- Loading skeleton -->
-  <div class="absolute inset-0 bg-gradient-to-br from-gray-800/80 to-gray-900/80 animate-pulse" data-skeleton>
-    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+  <!-- Enhanced Loading skeleton -->
+  <div class="absolute inset-0 bg-gradient-to-br from-gray-800/90 to-gray-900/90" data-skeleton>
+    <!-- Shimmer effect -->
+    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-gray-700/20 to-transparent animate-shimmer"></div>
+    
+    <!-- Skeleton structure mimicking card layout -->
+    <div class="absolute inset-0 flex flex-col justify-between p-4 lg:p-6">
+      <!-- Top: Price badge skeleton -->
+      {showPrice && (
+        <div class="self-end">
+          <div class="w-20 h-8 bg-gray-700/50 rounded-full"></div>
+        </div>
+      )}
+      
+      <!-- Bottom: Text skeleton -->
+      <div class="space-y-3">
+        <!-- Title skeleton -->
+        <div class="space-y-2">
+          <div class="h-8 bg-gray-700/60 rounded w-3/4"></div>
+          <div class="h-8 bg-gray-700/60 rounded w-1/2"></div>
+        </div>
+        <!-- Description skeleton -->
+        <div class="space-y-2">
+          <div class="h-4 bg-gray-700/40 rounded w-full"></div>
+          <div class="h-4 bg-gray-700/40 rounded w-5/6"></div>
+          <div class="h-4 bg-gray-700/40 rounded w-4/6"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Loading progress indicator -->
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center" data-loading-indicator>
+      <div class="w-12 h-12 border-4 border-gray-600 border-t-amber-500 rounded-full animate-spin mb-2"></div>
+      <p class="text-xs text-gray-400">Loading...</p>
+    </div>
+  </div>
+
+  <!-- Fallback placeholder for missing/broken images -->
+  <div class="absolute inset-0 bg-gradient-to-br from-gray-800 via-gray-900 to-black flex items-center justify-center" data-placeholder>
+    <div class="text-center opacity-40">
+      <svg class="w-20 h-20 mx-auto mb-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+      </svg>
+      <p class="text-xs text-gray-600 font-medium">{title}</p>
+    </div>
   </div>
 
   <!-- Full-screen media background -->
   <div class="absolute inset-0 w-full h-full" data-media-bg>
     {video ? (
-      <video
-        data-src={video}
-        poster={image}
-        playsinline
-        muted
-        loop
-        preload="none"
-        class="w-full h-full object-cover opacity-0 transition-opacity duration-500"
-        data-lazy-video
-      ></video>
+      <>
+        <!-- Poster image (loads immediately) -->
+        <img
+          src={image}
+          alt={title}
+          class="w-full h-full object-cover opacity-0 transition-opacity duration-500"
+          loading="eager"
+          data-poster-image
+          style="display: none;"
+        />
+        <!-- Video (lazy loaded) -->
+        <video
+          data-src={video}
+          poster={image}
+          playsinline
+          muted
+          loop
+          preload="none"
+          class="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-500"
+          data-lazy-video
+        ></video>
+      </>
     ) : (
       <img
         src={image}
@@ -35,8 +89,20 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
         class="w-full h-full object-cover opacity-0 transition-opacity duration-500"
         loading="lazy"
         data-lazy-image
+        style="display: none;"
       />
     )}
+  </div>
+  
+  <!-- Error state overlay (only for critical video errors) -->
+  <div class="absolute inset-0 bg-gray-900/95 hidden items-center justify-center flex-col gap-4 z-20" data-error-state>
+    <svg class="w-16 h-16 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <p class="text-gray-400 text-sm">Failed to load video</p>
+    <button class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors" data-retry-button>
+      Retry
+    </button>
   </div>
 
   <!-- Opacity overlay when text is expanded (hidden by default) -->
@@ -49,18 +115,10 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
     </div>
   )}
 
-  <!-- Text overlay at bottom (expandable) -->
-  <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10 cursor-pointer transition-all duration-300" data-text-container>
+  <!-- Text overlay at bottom -->
+  <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10" data-text-container>
     <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2 line-clamp-2" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.8);">{title}</h2>
-    <div class="relative">
-      <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300 max-h-[400px] overflow-y-auto" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.8);" data-description>{description}</p>
-      <div class="read-more-indicator mt-1 text-xs text-amber-400/80 flex items-center gap-1 transition-opacity duration-200" data-read-more>
-        <span>Read more</span>
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
-      </div>
-    </div>
+    <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.8);" data-description>{description}</p>
   </div>
 </article>
 
@@ -74,26 +132,111 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
         const card = entry.target;
         const video = card.querySelector('[data-lazy-video]');
         const image = card.querySelector('[data-lazy-image]');
+        const posterImage = card.querySelector('[data-poster-image]');
         const skeleton = card.querySelector('[data-skeleton]');
+        const errorState = card.querySelector('[data-error-state]');
+        const loadingIndicator = card.querySelector('[data-loading-indicator]');
         
         if (entry.isIntersecting) {
           // Load media when card enters viewport
           if (video instanceof HTMLVideoElement) {
             const src = video.getAttribute('data-src');
             if (src && !video.src) {
+              let loadTimeout: number;
+              let hasLoaded = false;
+              
+              // Set timeout for slow connections (15 seconds)
+              loadTimeout = window.setTimeout(() => {
+                if (!hasLoaded && skeleton instanceof HTMLElement) {
+                  // Hide loading indicator, keep skeleton with poster
+                  if (loadingIndicator instanceof HTMLElement) {
+                    loadingIndicator.style.display = 'none';
+                  }
+                  // Show poster, hide skeleton shimmer
+                  if (skeleton) {
+                    const shimmer = skeleton.querySelector('.animate-shimmer');
+                    if (shimmer instanceof HTMLElement) shimmer.style.display = 'none';
+                  }
+                }
+              }, 15000);
+              
               video.src = src;
               video.load();
+              
               video.addEventListener('loadeddata', () => {
+                hasLoaded = true;
+                clearTimeout(loadTimeout);
                 video.style.opacity = '1';
+                if (posterImage instanceof HTMLElement) {
+                  posterImage.style.opacity = '0';
+                }
                 if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+              }, { once: true });
+              
+              video.addEventListener('error', () => {
+                hasLoaded = true;
+                clearTimeout(loadTimeout);
+                if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+                if (errorState instanceof HTMLElement) {
+                  errorState.style.display = 'flex';
+                }
               }, { once: true });
             }
           }
           
           if (image instanceof HTMLImageElement) {
+            let loadTimeout: number;
+            let hasLoaded = false;
+            
+            // Set timeout for slow connections (10 seconds for images)
+            loadTimeout = window.setTimeout(() => {
+              if (!hasLoaded) {
+                // For images, just hide skeleton and show placeholder (no error state)
+                if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+              }
+            }, 10000);
+            
             image.addEventListener('load', () => {
+              hasLoaded = true;
+              clearTimeout(loadTimeout);
+              // Show image
+              image.style.display = 'block';
               image.style.opacity = '1';
               if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+              // Hide placeholder when image loads successfully
+              const placeholder = card.querySelector('[data-placeholder]');
+              if (placeholder instanceof HTMLElement) placeholder.style.display = 'none';
+            }, { once: true });
+            
+            image.addEventListener('error', () => {
+              hasLoaded = true;
+              clearTimeout(loadTimeout);
+              // Keep image hidden (display: none already set)
+              image.style.display = 'none';
+              if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+              // Placeholder is already visible by default
+            }, { once: true });
+          }
+          
+          // Handle poster image loading
+          if (posterImage instanceof HTMLImageElement) {
+            posterImage.addEventListener('load', () => {
+              // Show poster image
+              posterImage.style.display = 'block';
+              posterImage.style.opacity = '1';
+              if (skeleton instanceof HTMLElement) {
+                skeleton.style.display = 'none';
+              }
+              // Hide placeholder when poster loads successfully
+              const placeholder = card.querySelector('[data-placeholder]');
+              if (placeholder instanceof HTMLElement) placeholder.style.display = 'none';
+            }, { once: true });
+            
+            posterImage.addEventListener('error', () => {
+              // Keep poster hidden (display: none already set)
+              posterImage.style.display = 'none';
+              if (skeleton instanceof HTMLElement) skeleton.style.display = 'none';
+              // Placeholder is already visible by default
             }, { once: true });
           }
         }
@@ -119,37 +262,64 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
       // Observe card for lazy loading and video control
       mediaObserver.observe(card);
       
-      if (!textContainer || !description || !overlay) return;
-      
-      // Check if description is actually truncated
-      const checkTruncation = () => {
-        const isOverflowing = description.scrollHeight > description.clientHeight;
-        if (readMoreIndicator instanceof HTMLElement) {
-          readMoreIndicator.style.opacity = isOverflowing && !isExpanded ? '1' : '0';
-        }
-      };
-      
-      // Check truncation on load and resize
-      setTimeout(checkTruncation, 100);
-      window.addEventListener('resize', checkTruncation);
-      
-      textContainer.addEventListener('click', () => {
-        isExpanded = !isExpanded;
-        
-        if (isExpanded) {
-          // Expand: remove line-clamp and show overlay
-          description.classList.remove('line-clamp-3', 'lg:line-clamp-4');
-          (overlay as HTMLElement).style.opacity = '1';
-          if (readMoreIndicator instanceof HTMLElement) {
-            readMoreIndicator.style.opacity = '0';
+      // Retry button handler (only for video errors)
+      const retryButton = card.querySelector('[data-retry-button]');
+      const errorState = card.querySelector('[data-error-state]');
+      if (retryButton) {
+        retryButton.addEventListener('click', () => {
+          if (errorState instanceof HTMLElement) {
+            errorState.style.display = 'none';
           }
-        } else {
-          // Collapse: restore line-clamp and hide overlay
-          description.classList.add('line-clamp-3', 'lg:line-clamp-4');
-          (overlay as HTMLElement).style.opacity = '0';
-          setTimeout(checkTruncation, 100);
-        }
-      });
+          const skeleton = card.querySelector('[data-skeleton]');
+          if (skeleton instanceof HTMLElement) {
+            skeleton.style.display = 'block';
+          }
+          const video = card.querySelector('[data-lazy-video]');
+          if (video instanceof HTMLVideoElement) {
+            video.src = '';
+            video.removeAttribute('src');
+          }
+          // Re-trigger intersection observer
+          mediaObserver.unobserve(card);
+          mediaObserver.observe(card);
+        });
+      }
+      
+      // Text expansion removed - cards are now non-interactive
     });
   });
 </script>
+
+<style>
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  
+  .animate-shimmer {
+    animation: shimmer 2s infinite;
+  }
+  
+  /* Smooth scrollbar for expanded descriptions */
+  [data-description]::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  [data-description]::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+  }
+  
+  [data-description]::-webkit-scrollbar-thumb {
+    background: rgba(251, 191, 36, 0.5);
+    border-radius: 2px;
+  }
+  
+  [data-description]::-webkit-scrollbar-thumb:hover {
+    background: rgba(251, 191, 36, 0.7);
+  }
+</style>

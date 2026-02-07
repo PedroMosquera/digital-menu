@@ -25,16 +25,42 @@ const navigationSections = grouped.map(section => ({
 ---
 
 <BaseLayout menuSettings={menuSettings}>
-  <main class="w-full min-h-screen flex flex-col">
-    <!-- Sticky Section Navigation -->
-    <StickyNavigation sections={navigationSections} />
+  <main class="w-full h-screen flex flex-col relative overflow-hidden">
+    <!-- Floating Section Navigation (Mobile & Desktop) -->
+    <nav class="absolute top-4 left-0 right-0 z-30 px-4">
+      <div class="flex justify-center items-center gap-2 md:gap-3 overflow-x-auto scrollbar-hide">
+        {navigationSections.map((section, idx) => (
+          <button
+            class="section-nav-pill px-4 py-2 text-sm md:text-base font-medium text-gray-300 whitespace-nowrap transition-all duration-300 relative"
+            data-section-id={section.id}
+            data-section-index={idx}
+            type="button"
+          >
+            <span class="relative z-10">{section.name}</span>
+            <div class="absolute inset-0 bg-black/40 backdrop-blur-md rounded-full opacity-0 transition-opacity duration-300"></div>
+            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-amber-500 transition-all duration-300"></div>
+          </button>
+        ))}
+      </div>
+    </nav>
 
-    <!-- Scrollable Content -->
-    <div class="flex-1 overflow-y-auto">
+    <!-- Mobile: Full-screen snap scroll -->
+    <div class="md:hidden h-full snap-y snap-mandatory overflow-y-auto" id="mobile-dish-container">
+      {grouped.map((section) => (
+        section.items.map((item) => (
+          <div class="snap-start h-screen w-full flex-shrink-0" data-dish-item data-section={section.name.toLowerCase().replace(/\s+/g, '-')}>
+            <DishCard {...item} showPrice={menuSettings.showPrices} />
+          </div>
+        ))
+      ))}
+    </div>
+
+    <!-- Desktop: Grid layout (hidden on mobile) -->
+    <div class="hidden md:block flex-1 overflow-y-auto pt-20">
       <div class="max-w-7xl mx-auto p-4">
         {grouped.map((section, sectionIndex) => (
           <section 
-            class="menu-section mb-16 scroll-mt-20" 
+            class="menu-section mb-16 scroll-mt-24" 
             id={section.name.toLowerCase().replace(/\s+/g, '-')}
             data-section-name={section.name}
             data-section-index={sectionIndex}
@@ -44,11 +70,11 @@ const navigationSections = grouped.map(section => ({
               <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-20 h-0.5 bg-gradient-to-r from-transparent via-amber-600/60 to-transparent mt-3"></div>
             </h2>
             
-            <!-- Responsive Grid Layout -->
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
-              {section.items.map((item, itemIndex) => (
+            <!-- Desktop Grid Layout -->
+            <div class="grid grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
+              {section.items.map((item) => (
                 <div class="dish-item max-w-md mx-auto w-full">
-                  <div class="h-[650px] md:h-[550px] xl:h-[600px] p-2 bg-gradient-to-b from-[#3a3a3c] to-[#2d2d2f]/40 rounded-xl">
+                  <div class="h-[550px] xl:h-[600px] p-2 bg-gradient-to-b from-[#3a3a3c] to-[#2d2d2f]/40 rounded-xl">
                     <DishCard {...item} showPrice={menuSettings.showPrices} />
                   </div>
                 </div>
@@ -60,5 +86,133 @@ const navigationSections = grouped.map(section => ({
     </div>
   </main>
 
-  <script src="/js/ScrollAnimator.js" is:inline></script>
+  <script>
+    // Floating navigation interaction
+    const navButtons = document.querySelectorAll('.section-nav-pill');
+    const mobileContainer = document.getElementById('mobile-dish-container');
+    const desktopSections = document.querySelectorAll('.menu-section');
+    const isMobile = window.innerWidth < 768;
+
+    // Track current section based on scroll
+    function updateActiveNav() {
+      if (isMobile && mobileContainer) {
+        const dishes = Array.from(mobileContainer.querySelectorAll('[data-dish-item]'));
+        const containerHeight = mobileContainer.clientHeight;
+        const scrollTop = mobileContainer.scrollTop;
+        
+        // Find which dish is currently in view
+        let currentSection = '';
+        dishes.forEach((dish) => {
+          const dishTop = (dish as HTMLElement).offsetTop;
+          if (scrollTop >= dishTop - containerHeight / 2) {
+            currentSection = (dish as HTMLElement).dataset.section || '';
+          }
+        });
+        
+        // Update nav buttons
+        navButtons.forEach((btn) => {
+          const btnSection = (btn as HTMLElement).dataset.sectionId;
+          const bg = btn.querySelector('.bg-black\\/40');
+          const underline = btn.querySelector('.bg-amber-500');
+          
+          if (btnSection === currentSection) {
+            btn.classList.add('text-white');
+            btn.classList.remove('text-gray-300');
+            if (bg) (bg as HTMLElement).style.opacity = '1';
+            if (underline) {
+              (underline as HTMLElement).style.width = '80%';
+            }
+          } else {
+            btn.classList.remove('text-white');
+            btn.classList.add('text-gray-300');
+            if (bg) (bg as HTMLElement).style.opacity = '0';
+            if (underline) {
+              (underline as HTMLElement).style.width = '0';
+            }
+          }
+        });
+      } else {
+        // Desktop: track section in view
+        let currentSectionIndex = 0;
+        desktopSections.forEach((section, idx) => {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= 200) {
+            currentSectionIndex = idx;
+          }
+        });
+        
+        navButtons.forEach((btn, idx) => {
+          const bg = btn.querySelector('.bg-black\\/40');
+          const underline = btn.querySelector('.bg-amber-500');
+          
+          if (idx === currentSectionIndex) {
+            btn.classList.add('text-white');
+            btn.classList.remove('text-gray-300');
+            if (bg) (bg as HTMLElement).style.opacity = '1';
+            if (underline) {
+              (underline as HTMLElement).style.width = '80%';
+            }
+          } else {
+            btn.classList.remove('text-white');
+            btn.classList.add('text-gray-300');
+            if (bg) (bg as HTMLElement).style.opacity = '0';
+            if (underline) {
+              (underline as HTMLElement).style.width = '0';
+            }
+          }
+        });
+      }
+    }
+
+    // Navigation click handlers
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sectionId = (btn as HTMLElement).dataset.sectionId;
+        
+        if (isMobile && mobileContainer) {
+          // Mobile: scroll to first dish of section
+          const firstDish = mobileContainer.querySelector(`[data-section="${sectionId}"]`);
+          if (firstDish) {
+            firstDish.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } else {
+          // Desktop: scroll to section
+          const section = document.getElementById(sectionId!);
+          if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+    });
+
+    // Listen to scroll events
+    if (isMobile && mobileContainer) {
+      mobileContainer.addEventListener('scroll', updateActiveNav, { passive: true });
+    } else {
+      window.addEventListener('scroll', updateActiveNav, { passive: true });
+    }
+
+    // Initial update
+    updateActiveNav();
+  </script>
+
+  <style>
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth snap scrolling for mobile */
+    #mobile-dish-container {
+      scroll-behavior: smooth;
+    }
+
+    /* Hide scrollbar on mobile for cleaner look */
+    #mobile-dish-container::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
 </BaseLayout>
