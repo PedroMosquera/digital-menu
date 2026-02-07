@@ -103,7 +103,7 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
   <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10 cursor-pointer transition-all duration-300" data-text-container>
     <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2 line-clamp-2">{title}</h2>
     <div class="relative">
-      <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300 max-h-[400px] overflow-y-auto" data-description>{description}</p>
+      <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300" data-description>{description}</p>
       <div class="read-more-indicator mt-1 text-xs text-amber-400/80 flex items-center gap-1 transition-opacity duration-200" data-read-more>
         <span>Read more</span>
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -276,13 +276,19 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
         isExpanded = !isExpanded;
         
         if (isExpanded) {
-          description.classList.remove('line-clamp-3', 'lg:line-clamp-4');
+          if (description instanceof HTMLElement) {
+            description.style.webkitLineClamp = 'unset';
+            description.style.display = 'block';
+          }
           (overlay as HTMLElement).style.opacity = '1';
           if (readMoreIndicator instanceof HTMLElement) {
             readMoreIndicator.style.opacity = '0';
           }
         } else {
-          description.classList.add('line-clamp-3', 'lg:line-clamp-4');
+          if (description instanceof HTMLElement) {
+            description.style.webkitLineClamp = '';
+            description.style.display = '';
+          }
           (overlay as HTMLElement).style.opacity = '0';
           setTimeout(checkTruncation, 100);
         }
@@ -305,21 +311,4 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
     animation: shimmer 2s infinite;
   }
   
-  [data-description]::-webkit-scrollbar {
-    width: 4px;
-  }
-  
-  [data-description]::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 2px;
-  }
-  
-  [data-description]::-webkit-scrollbar-thumb {
-    background: rgba(251, 191, 36, 0.5);
-    border-radius: 2px;
-  }
-  
-  [data-description]::-webkit-scrollbar-thumb:hover {
-    background: rgba(251, 191, 36, 0.7);
-  }
 </style>
