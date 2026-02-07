@@ -42,7 +42,6 @@ if (Astro.request.method === 'POST') {
 
     let result;
     if (action === 'create') {
-      console.log('Processing create dish:', formData);
       result = await processCreateDish(formData);
     } else if (action === 'update') {
       result = await processUpdateDish(formData);
