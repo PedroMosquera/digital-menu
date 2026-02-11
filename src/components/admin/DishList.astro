@@ -1,11 +1,14 @@
 ---
 import type { AdminDish } from '../../utils/admin-handlers';
+import type { UserRole } from '../../utils/auth';
 
 interface Props {
   dishes: AdminDish[];
+  userRole: UserRole | null;
 }
 
-const { dishes } = Astro.props;
+const { dishes, userRole } = Astro.props;
+const isAdmin = userRole === 'admin';
 
 // Group dishes by section manually to preserve AdminDish type
 const groupedDishes = dishes.reduce((acc, dish) => {
@@ -133,7 +136,7 @@ groupedDishes.sort((a, b) => {
                       </label>
                       <button
                         type="button"
-                        onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}',' '${dish.description.replace(/'/g, "\\'")}',' ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'})`}
+                        onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'}, ${isAdmin})`}
                         class="text-amber-400 hover:text-amber-300 text-sm whitespace-nowrap transition-colors"
                       >
                         Edit

@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { uploadFile, deleteFile } from './auth';
+import { uploadFile, deleteFile, getAuthenticatedUser, canCreateDishes, canEditMedia, getUserRole } from './auth';
 
 export interface AdminDish {
   id: string;
@@ -21,6 +21,12 @@ export interface FormProcessingResult {
 }
 
 export async function processCreateDish(formData: FormData): Promise<FormProcessingResult> {
+  // SERVER-SIDE AUTHORIZATION: Only admins can create dishes
+  const user = await getAuthenticatedUser();
+  if (!canCreateDishes(user)) {
+    return { success: false, error: 'Unauthorized: Only admins can create dishes' };
+  }
+
   const title = formData.get('title') as string;
   const description = formData.get('description') as string;
   const price = parseFloat(formData.get('price') as string);
@@ -92,6 +98,14 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
 }
 
 export async function processUpdateDish(formData: FormData): Promise<FormProcessingResult> {
+  // SERVER-SIDE AUTHORIZATION: Check user permissions
+  const user = await getAuthenticatedUser();
+  const userRole = getUserRole(user);
+  
+  if (!userRole) {
+    return { success: false, error: 'Unauthorized: Login required' };
+  }
+
   const id = formData.get('id') as string;
   const title = formData.get('title') as string;
   const description = formData.get('description') as string;
@@ -106,8 +120,36 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
   }
 
   try {
-    let image_url = formData.get('existing_image_url') as string || '';
-    let video_url = formData.get('existing_video_url') as string || '';
+    let image_url = '';
+    let video_url = '';
+    
+    // SECURITY: Non-admin users cannot modify media URLs
+    // Fetch existing URLs from database to prevent tampering
+    if (!canEditMedia(user)) {
+      const { data: existingDish, error: fetchError } = await supabase
+        .from('dishes')
+        .select('image_url, video_url')
+        .eq('id', id)
+        .single();
+      
+      if (fetchError || !existingDish) {
+        return { success: false, error: 'Dish not found' };
+      }
+      
+      image_url = existingDish.image_url || '';
+      video_url = existingDish.video_url || '';
+    } else {
+      // Admin users: trust form data (they can modify media)
+      image_url = formData.get('existing_image_url') as string || '';
+      video_url = formData.get('existing_video_url') as string || '';
+    }
+
+    // SERVER-SIDE AUTHORIZATION: Only admins can modify media
+    if ((imageFile && imageFile.size > 0) || (videoFile && videoFile.size > 0)) {
+      if (!canEditMedia(user)) {
+        return { success: false, error: 'Unauthorized: Only admins can modify images and videos' };
+      }
+    }
 
     if (imageFile && imageFile.size > 0) {
       if (image_url) await deleteFile(image_url);
@@ -127,6 +169,8 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
       video_url = videoResult.url!;
     }
 
+    // Use parameterized queries to prevent SQL injection
+    // Supabase client uses prepared statements by default
     const dishData = {
       title,
       description,

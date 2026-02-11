@@ -1,10 +1,33 @@
 import { supabase } from '../../lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
+export type UserRole = 'admin' | 'client';
+
 export interface AdminUser extends User {
   user_metadata: {
     is_admin?: boolean;
+    is_client?: boolean;
   };
+}
+
+export function getUserRole(user: User | null): UserRole | null {
+  if (!user) return null;
+  if (user.user_metadata?.is_admin === true) return 'admin';
+  if (user.user_metadata?.is_client === true) return 'client';
+  return null;
+}
+
+export function canCreateDishes(user: User | null): boolean {
+  return getUserRole(user) === 'admin';
+}
+
+export function canEditDishes(user: User | null): boolean {
+  const role = getUserRole(user);
+  return role === 'admin' || role === 'client';
+}
+
+export function canEditMedia(user: User | null): boolean {
+  return getUserRole(user) === 'admin';
 }
 
 /**
@@ -18,7 +41,26 @@ export async function getAuthenticatedAdmin(): Promise<AdminUser | null> {
   }
 
   // Check if user has admin privileges
-  if (user.user_metadata?.is_admin === true) {
+  if (user.user_metadata?.is_admin === true || user.user_metadata?.is_client === true) {
+    return user as AdminUser;
+  }
+
+  return null;
+}
+
+/**
+ * Check if the current user is authenticated and has admin or client privileges
+ */
+export async function getAuthenticatedUser(): Promise<AdminUser | null> {
+  const { data: { user }, error } = await supabase.auth.getUser();
+  
+  if (error || !user) {
+    return null;
+  }
+
+  // Check if user has admin or client privileges
+  const role = getUserRole(user);
+  if (role === 'admin' || role === 'client') {
     return user as AdminUser;
   }
 
@@ -39,10 +81,11 @@ export async function signInWithEmailPassword(email: string, password: string) {
     return { user: null, error: error.message };
   }
 
-  // Check if user is admin
-  if (data.user?.user_metadata?.is_admin !== true) {
+  // Check if user has admin or client privileges
+  const role = getUserRole(data.user);
+  if (!role) {
     await supabase.auth.signOut();
-    return { user: null, error: 'Access denied. Admin privileges required.' };
+    return { user: null, error: 'Access denied. Admin or client privileges required.' };
   }
 
   console.log('Login successful');

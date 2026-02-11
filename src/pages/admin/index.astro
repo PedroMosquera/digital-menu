@@ -1,6 +1,6 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAuthenticatedAdmin, signOut } from '../../utils/auth';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAuthenticatedUser, getUserRole, signOut } from '../../utils/auth';
 import { supabase } from '../../../lib/supabase';
 import { groupDishesBySection } from '../../utils/dishes';
 import { 
@@ -17,10 +17,12 @@ import DishList from '../../components/admin/DishList.astro';
 import MenuSettingsForm from '../../components/admin/MenuSettingsForm.astro';
 import { fetchMenuSettings, upsertMenuSettings } from '../../utils/menu-settings';
 
-const adminUser = await getAuthenticatedAdmin();
+const adminUser = await getAuthenticatedUser();
 if (!adminUser) {
   return Astro.redirect('/admin/login');
 }
+
+const userRole = getUserRole(adminUser);
 
 const { settings: menuSettings } = await fetchMenuSettings();
 
@@ -159,15 +161,15 @@ const groupedDishes = groupDishesBySection(mappedDishes);
 const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as AdminDish[];
 ---
 
-<BaseLayout>
+<AdminLayout>
   <div class="min-h-screen bg-gradient-to-b from-[#3a3a3c] to-[#2d2d2f]/40 p-4">
     <div class="max-w-7xl mx-auto">
       <AdminHeader adminEmail={adminUser.email || ''} />
       <AdminMessage message={message} error={error} />
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <DishForm />
-        <DishList dishes={dishes} />
+        <DishForm userRole={userRole} />
+        <DishList dishes={dishes} userRole={userRole} />
       </div>
 
       <div class="mt-8">
@@ -181,7 +183,7 @@ const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as A
       </div>
     </div>
   </div>
-</BaseLayout>
+</AdminLayout>
 
 <script>
   import { initializeAdminDashboard } from '../../utils/admin-client';

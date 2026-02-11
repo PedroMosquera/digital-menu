@@ -2,7 +2,7 @@
 
 declare global {
   interface Window {
-    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean) => void;
+    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean, isAdmin?: boolean) => void;
     resetForm: () => void;
     showToast: (message: string, type?: 'success' | 'error') => void;
   }
@@ -18,7 +18,7 @@ export function initializeAdminDashboard() {
   }
 
   // Edit dish functionality
-  window.editDish = function(id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean) {
+  window.editDish = function(id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean, isAdmin: boolean = true) {
     (document.getElementById('form-title') as HTMLElement).textContent = 'Edit Dish';
     (document.getElementById('form-action') as HTMLInputElement).value = 'update';
     (document.getElementById('submit-button') as HTMLElement).textContent = 'Update Dish';
@@ -37,16 +37,64 @@ export function initializeAdminDashboard() {
       disabledEl.checked = !!disabled;
     }
     
+    // Enable form fields when a dish is selected for editing
+    (document.getElementById('dish-title') as HTMLInputElement).disabled = false;
+    (document.getElementById('dish-description') as HTMLTextAreaElement).disabled = false;
+    (document.getElementById('dish-price') as HTMLInputElement).disabled = false;
+    (document.getElementById('dish-section') as HTMLSelectElement).disabled = false;
+    (document.getElementById('submit-button') as HTMLButtonElement).disabled = false;
+    (document.getElementById('cancel-button') as HTMLButtonElement).disabled = false;
+    if (disabledEl) {
+      disabledEl.disabled = false;
+    }
+    
+    // Re-enable media fields for admin users (client users don't have these fields)
+    if (isAdmin) {
+      const imageInput = document.getElementById('dish-image') as HTMLInputElement;
+      const videoInput = document.getElementById('dish-video') as HTMLInputElement;
+      
+      if (imageInput) {
+        imageInput.disabled = false;
+        imageInput.title = '';
+        imageInput.style.opacity = '1';
+        imageInput.style.cursor = 'pointer';
+      }
+      if (videoInput) {
+        videoInput.disabled = false;
+        videoInput.title = '';
+        videoInput.style.opacity = '1';
+        videoInput.style.cursor = 'pointer';
+      }
+    }
+    
     (document.getElementById('dish-form') as HTMLElement).scrollIntoView({ behavior: 'smooth' });
     (document.getElementById('dish-title') as HTMLInputElement).focus();
   }
 
-  // Reset form to create mode
+  // Reset form to create mode (admin) or clear mode (client)
   window.resetForm = function() {
-    (document.getElementById('form-title') as HTMLElement).textContent = 'Add New Dish';
-    (document.getElementById('form-action') as HTMLInputElement).value = 'create';
-    (document.getElementById('submit-button') as HTMLElement).textContent = 'Create Dish';
-    (document.getElementById('cancel-button') as HTMLElement).style.display = 'none';
+    const submitButton = document.getElementById('submit-button') as HTMLElement;
+    const isClient = submitButton.textContent === 'Update Dish'; // Client forms always show "Update Dish"
+    
+    if (!isClient) {
+      // Admin: return to create mode
+      (document.getElementById('form-title') as HTMLElement).textContent = 'Add New Dish';
+      (document.getElementById('form-action') as HTMLInputElement).value = 'create';
+      submitButton.textContent = 'Create Dish';
+      (document.getElementById('cancel-button') as HTMLElement).style.display = 'none';
+    } else {
+      // Client: disable form fields again until next dish is selected
+      (document.getElementById('dish-title') as HTMLInputElement).disabled = true;
+      (document.getElementById('dish-description') as HTMLTextAreaElement).disabled = true;
+      (document.getElementById('dish-price') as HTMLInputElement).disabled = true;
+      (document.getElementById('dish-section') as HTMLSelectElement).disabled = true;
+      (submitButton as HTMLButtonElement).disabled = true;
+      (document.getElementById('cancel-button') as HTMLButtonElement).disabled = true;
+      const disabledToggle = document.getElementById('dish-disabled') as HTMLInputElement | null;
+      if (disabledToggle) {
+        disabledToggle.disabled = true;
+      }
+    }
     
     (document.getElementById('dish-form') as HTMLFormElement).reset();
     (document.getElementById('dish-id') as HTMLInputElement).value = '';
@@ -57,8 +105,6 @@ export function initializeAdminDashboard() {
     if (disabledEl) {
       disabledEl.checked = false;
     }
-    
-    (document.getElementById('dish-title') as HTMLInputElement).focus();
   }
 
   // Show toast notification
