@@ -1,10 +1,11 @@
 import { supabase } from '../../lib/supabase';
-import { uploadFile, deleteFile, getAuthenticatedUser, canCreateDishes, canEditMedia, getUserRole } from './auth';
+import { getAuthenticatedUser, getUserRole, canCreateDishes, canEditMedia } from './auth';
+import type { I18nText } from './i18n';
 
 export interface AdminDish {
   id: string;
-  title: string;
-  description: string;
+  title: I18nText;
+  description: I18nText;
   price: number;
   section: string;
   disabled: boolean;
@@ -114,6 +115,20 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
   const disabled = formData.get('disabled') != null;
   const imageFile = formData.get('image') as File;
   const videoFile = formData.get('video') as File;
+  
+  // Get i18n translations
+  const titleI18nStr = formData.get('title_i18n') as string;
+  const descriptionI18nStr = formData.get('description_i18n') as string;
+  
+  let title_i18n: I18nText | undefined;
+  let description_i18n: I18nText | undefined;
+  
+  try {
+    if (titleI18nStr) title_i18n = JSON.parse(titleI18nStr);
+    if (descriptionI18nStr) description_i18n = JSON.parse(descriptionI18nStr);
+  } catch (e) {
+    return { success: false, error: 'Invalid translation data format' };
+  }
 
   if (!title || !description || isNaN(price) || !section) {
     return { success: false, error: 'Please fill in all required fields' };
@@ -174,6 +189,8 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
     const dishData = {
       title,
       description,
+      title_i18n,
+      description_i18n,
       price,
       section,
       disabled,

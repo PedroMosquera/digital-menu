@@ -1,15 +1,23 @@
 ---
+import type { I18nText } from '../utils/i18n';
+
 export interface Props {
   title: string;
   description: string;
+  title_i18n?: I18nText;
+  description_i18n?: I18nText;
   image: string;
   video?: string;
   price: number;
   showPrice?: boolean;
 }
-const { title, description, image, video, price, showPrice = true } = Astro.props;
+const { title, description, title_i18n, description_i18n, image, video, price, showPrice = true } = Astro.props;
 ---
-<article class="dish-card relative text-white rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full">
+<article 
+  class="dish-card relative text-white rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full"
+  data-title-i18n={title_i18n ? JSON.stringify(title_i18n) : ''}
+  data-description-i18n={description_i18n ? JSON.stringify(description_i18n) : ''}
+>
   <div class="absolute inset-0 bg-gradient-to-br from-gray-800/90 to-gray-900/90" data-skeleton>
     <div class="absolute inset-0 bg-gradient-to-r from-transparent via-gray-700/20 to-transparent animate-shimmer"></div>
     
@@ -101,9 +109,9 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
   )}
 
   <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10 cursor-pointer transition-all duration-300" data-text-container>
-    <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2 line-clamp-2">{title}</h2>
+    <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2 line-clamp-2" data-dish-title>{title}</h2>
     <div class="relative">
-      <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300" data-description>{description}</p>
+      <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300" data-description data-dish-description>{description}</p>
       <div class="read-more-indicator mt-1 text-xs text-amber-400/80 flex items-center gap-1 transition-opacity duration-200" data-read-more>
         <span>Read more</span>
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,8 +123,46 @@ const { title, description, image, video, price, showPrice = true } = Astro.prop
 </article>
 
 <script>
+  import { getCurrentLanguage, getTranslation } from '../utils/i18n';
+
+  // Update dish card text based on current language
+  function updateDishCardLanguage(card: Element) {
+    const titleEl = card.querySelector('[data-dish-title]');
+    const descEl = card.querySelector('[data-dish-description]');
+    
+    const titleI18n = card.getAttribute('data-title-i18n');
+    const descI18n = card.getAttribute('data-description-i18n');
+    
+    if (titleEl && titleI18n) {
+      try {
+        const titleData = JSON.parse(titleI18n);
+        const currentLang = getCurrentLanguage();
+        if (titleData[currentLang]) {
+          titleEl.textContent = titleData[currentLang];
+        }
+      } catch (e) {
+        // Use fallback title if JSON parsing fails
+      }
+    }
+    
+    if (descEl && descI18n) {
+      try {
+        const descData = JSON.parse(descI18n);
+        const currentLang = getCurrentLanguage();
+        if (descData[currentLang]) {
+          descEl.textContent = descData[currentLang];
+        }
+      } catch (e) {
+        // Use fallback description if JSON parsing fails
+      }
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const cards = document.querySelectorAll('.dish-card');
+    
+    // Update all cards on page load
+    cards.forEach(card => updateDishCardLanguage(card));
     
     const mediaObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {

@@ -1,0 +1,86 @@
+---
+// Language switcher component - displays EN / ES / CA buttons
+---
+
+<div class="language-switcher flex items-center gap-2">
+  <button 
+    data-lang="en" 
+    class="lang-btn px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 border border-gray-600/30"
+    aria-label="Switch to English"
+  >
+    EN
+  </button>
+  <span class="text-gray-500">|</span>
+  <button 
+    data-lang="es" 
+    class="lang-btn px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 border border-gray-600/30"
+    aria-label="Cambiar a Español"
+  >
+    ES
+  </button>
+  <span class="text-gray-500">|</span>
+  <button 
+    data-lang="ca" 
+    class="lang-btn px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 border border-gray-600/30"
+    aria-label="Canviar a Català"
+  >
+    CA
+  </button>
+</div>
+
+<style>
+  .lang-btn {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .lang-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .lang-btn.active {
+    background: rgba(251, 191, 36, 0.2);
+    color: rgb(251, 191, 36);
+    border-color: rgba(251, 191, 36, 0.5);
+  }
+</style>
+
+<script>
+  import { getCurrentLanguage, setCurrentLanguage, type Language } from '../utils/i18n';
+
+  function initLanguageSwitcher() {
+    const buttons = document.querySelectorAll('.lang-btn');
+    const currentLang = getCurrentLanguage();
+
+    // Set initial active state
+    buttons.forEach(btn => {
+      const lang = btn.getAttribute('data-lang');
+      if (lang === currentLang) {
+        btn.classList.add('active');
+      }
+    });
+
+    // Handle language switching
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newLang = btn.getAttribute('data-lang') as Language;
+        
+        // Update active state
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Save and reload
+        setCurrentLanguage(newLang);
+        window.location.reload();
+      });
+    });
+  }
+
+  // Initialize on page load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLanguageSwitcher);
+  } else {
+    initLanguageSwitcher();
+  }
+</script>

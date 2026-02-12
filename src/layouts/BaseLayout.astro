@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import type { MenuSettings } from '../utils/menu-settings';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 
 interface Props {
   menuSettings?: MenuSettings;
@@ -57,7 +58,10 @@ const hasAnySocialLinks = !!(instagramUrl || facebookUrl || tiktokUrl);
             style="filter: invert(1) brightness(1.1);"
           />
         </div>
-        {hasAnyMenuLinks && (
+        
+        <div class="flex items-center gap-4">
+          <LanguageSwitcher />
+          {hasAnyMenuLinks && (
           <div class="relative">
             <button id="site-menu-button" aria-expanded="false" aria-controls="site-menu" class="relative inline-flex items-center justify-center w-10 h-10 rounded-md border border-gray-600/30 bg-gray-800/20 hover:bg-gray-700/30 transition-colors">
               <span class="sr-only">Open menu</span>
@@ -104,7 +108,8 @@ const hasAnySocialLinks = !!(instagramUrl || facebookUrl || tiktokUrl);
               )}
             </nav>
           </div>
-        )}
+          )}
+        </div>
       </div>
     </header>
     <slot />

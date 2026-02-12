@@ -57,9 +57,18 @@ const navigationSections = grouped.map(section => ({
 
     <div class="md:hidden fixed inset-0 snap-y snap-mandatory overflow-y-auto" id="mobile-dish-container">
       {grouped.map((section) => (
-        section.items.map((item) => (
-          <div class="snap-start h-screen w-full flex-shrink-0" data-dish-item data-section={section.name.toLowerCase().replace(/\s+/g, '-')}>
-            <DishCard {...item} showPrice={menuSettings.showPrices} />
+        section.items.map(dish => (
+          <div class="snap-start snap-always h-screen w-full flex-shrink-0">
+            <DishCard
+              title={dish.title}
+              description={dish.description}
+              title_i18n={dish.title_i18n}
+              description_i18n={dish.description_i18n}
+              image={dish.image}
+              video={dish.video}
+              price={dish.price}
+              showPrice={menuSettings?.showPrices ?? true}
+            />
           </div>
         ))
       ))}

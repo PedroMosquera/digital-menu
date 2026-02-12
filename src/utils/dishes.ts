@@ -1,9 +1,12 @@
 import { supabase } from '../../lib/supabase';
+import type { I18nText } from './i18n';
 
 export interface Dish {
   id: string;
   title: string;
   description: string;
+  title_i18n?: I18nText;
+  description_i18n?: I18nText;
   price: number;
   section: string;
   image: string;
@@ -36,6 +39,8 @@ export async function fetchDishes(): Promise<{ dishes: Dish[]; error: any }> {
     id: d.id,
     title: d.title,
     description: d.description,
+    title_i18n: d.title_i18n,
+    description_i18n: d.description_i18n,
     // Supabase may return numeric/decimal as string. Ensure it's a number for toFixed(2).
     price: typeof d.price === 'number' ? d.price : parseFloat(d.price ?? '0'),
     section: d.section,
