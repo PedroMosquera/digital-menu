@@ -10,78 +10,142 @@ const isAdmin = userRole === 'admin';
 ---
 
 {isAdmin ? (
-  <div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
-    <h2 id="form-title" class="text-xl font-serif font-bold text-white mb-4">Add New Dish</h2>
+  <div class="bg-gray-900/40 border border-gray-700/50 rounded-xl p-6 shadow-xl backdrop-blur-sm">
+    <h2 id="form-title" class="text-2xl font-serif font-bold text-white mb-6">Add New Dish</h2>
     
-    <form id="dish-form" method="POST" enctype="multipart/form-data" class="space-y-4">
+    <div class="mb-4">
+      <label for="lang-selector" class="block text-sm font-medium text-gray-300 mb-2">
+        Editing Language
+      </label>
+      <select 
+        id="lang-selector" 
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+      >
+        <option value="en">🇬🇧 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="ca">🇪🇸 Català</option>
+      </select>
+    </div>
+
+    <form id="dish-form" method="POST" enctype="multipart/form-data" class="space-y-6">
     <input type="hidden" id="form-action" name="action" value="create" />
     <input type="hidden" id="dish-id" name="id" value="" />
     <input type="hidden" id="existing-image-url" name="existing_image_url" value="" />
     <input type="hidden" id="existing-video-url" name="existing_video_url" value="" />
+    <input type="hidden" name="title_i18n" id="title-i18n" value="" />
+    <input type="hidden" name="description_i18n" id="description-i18n" value="" />
+
+      <div class="lang-content" data-lang-content="en">
+        <div>
+          <label for="dish-title-en" class="block text-sm font-medium text-gray-300 mb-2">
+            Title (English) *
+          </label>
+          <input
+            type="text"
+            id="dish-title-en"
+            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+            placeholder="Enter English title"
+          />
+        </div>
+        <div>
+          <label for="dish-description-en" class="block text-sm font-medium text-gray-300 mb-2">
+            Description (English) *
+          </label>
+          <textarea
+            id="dish-description-en"
+            rows="3"
+            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+            placeholder="Enter English description"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="lang-content hidden" data-lang-content="es">
+        <div>
+          <label for="dish-title-es" class="block text-sm font-medium text-gray-300 mb-2">
+            Título (Español) *
+          </label>
+          <input
+            type="text"
+            id="dish-title-es"
+            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+            placeholder="Introduce título en español"
+          />
+        </div>
+        <div>
+          <label for="dish-description-es" class="block text-sm font-medium text-gray-300 mb-2">
+            Descripción (Español) *
+          </label>
+          <textarea
+            id="dish-description-es"
+            rows="3"
+            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+            placeholder="Introduce descripción en español"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="lang-content hidden" data-lang-content="ca">
+        <div>
+          <label for="dish-title-ca" class="block text-sm font-medium text-gray-300 mb-2">
+            Títol (Català) *
+          </label>
+          <input
+            type="text"
+            id="dish-title-ca"
+            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+            placeholder="Introdueix títol en català"
+          />
+        </div>
+        <div>
+          <label for="dish-description-ca" class="block text-sm font-medium text-gray-300 mb-2">
+            Descripció (Català) *
+          </label>
+          <textarea
+            id="dish-description-ca"
+            rows="3"
+            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+            placeholder="Introdueix descripció en català"
+          ></textarea>
+        </div>
+      </div>
+
+      <input type="hidden" id="dish-title" name="title" value="" />
+      <input type="hidden" id="dish-description" name="description" value="" />
 
     <div>
-      <label for="dish-title" class="block text-sm font-medium text-gray-300 mb-2">
-        Title *
+      <label for="dish-price" class="block text-sm font-medium text-gray-300 mb-2">
+        Price (€) *
       </label>
       <input
-        type="text"
-        id="dish-title"
-        name="title"
+        type="number"
+        id="dish-price"
+        name="price"
+        step="0.01"
+        min="0"
         required
         class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
-        placeholder="Enter dish title"
+        placeholder="0.00"
       />
     </div>
 
     <div>
-      <label for="dish-description" class="block text-sm font-medium text-gray-300 mb-2">
-        Description *
+      <label for="dish-section" class="block text-sm font-medium text-gray-300 mb-2">
+        Section *
       </label>
-      <textarea
-        id="dish-description"
-        name="description"
+      <select
+        id="dish-section"
+        name="section"
         required
-        rows="3"
-        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
-        placeholder="Enter dish description"
-      ></textarea>
-    </div>
-
-    <div class="grid grid-cols-2 gap-4">
-      <div>
-        <label for="dish-price" class="block text-sm font-medium text-gray-300 mb-2">
-          Price (€) *
-        </label>
-        <input
-          type="number"
-          id="dish-price"
-          name="price"
-          step="0.01"
-          min="0"
-          required
-          class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
-          placeholder="0.00"
-        />
-      </div>
-
-      <div>
-        <label for="dish-section" class="block text-sm font-medium text-gray-300 mb-2">
-          Section *
-        </label>
-        <select
-          id="dish-section"
-          name="section"
-          required
-          class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
-        >
-          <option value="">Select section</option>
-          <option value="Starters">Starters</option>
-          <option value="Main Dishes">Main Dishes</option>
-          <option value="Drinks">Drinks</option>
-          <option value="Desserts">Desserts</option>
-          <option value="Appetizers">Appetizers</option>
-        </select>
-      </div>
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+      >
+        <option value="">Select section</option>
+        <option value="Starters">Starters</option>
+        <option value="Main Dishes">Main Dishes</option>
+        <option value="Drinks">Drinks</option>
+        <option value="Desserts">Desserts</option>
+        <option value="Appetizers">Appetizers</option>
+      </select>
     </div>
 
     <div>
@@ -144,8 +208,77 @@ const isAdmin = userRole === 'admin';
         Cancel
       </button>
     </div>
-  </form>
-</div>
+    </form>
+  </div>
+  
+  <script>
+    function initLanguageSelector() {
+      const selector = document.getElementById('lang-selector') as HTMLSelectElement;
+      const contents = document.querySelectorAll('.lang-content');
+      
+      if (!selector) return;
+      
+      selector.addEventListener('change', () => {
+        const selectedLang = selector.value;
+        
+        contents.forEach(content => {
+          if (content.getAttribute('data-lang-content') === selectedLang) {
+            content.classList.remove('hidden');
+          } else {
+            content.classList.add('hidden');
+          }
+        });
+      });
+    }
+    
+    function serializeI18nFields() {
+      const titleI18n = {
+        en: (document.getElementById('dish-title-en') as HTMLInputElement)?.value || '',
+        es: (document.getElementById('dish-title-es') as HTMLInputElement)?.value || '',
+        ca: (document.getElementById('dish-title-ca') as HTMLInputElement)?.value || '',
+      };
+      
+      const descriptionI18n = {
+        en: (document.getElementById('dish-description-en') as HTMLTextAreaElement)?.value || '',
+        es: (document.getElementById('dish-description-es') as HTMLTextAreaElement)?.value || '',
+        ca: (document.getElementById('dish-description-ca') as HTMLTextAreaElement)?.value || '',
+      };
+      
+      const titleI18nField = document.getElementById('title-i18n') as HTMLInputElement;
+      const descI18nField = document.getElementById('description-i18n') as HTMLInputElement;
+      
+      if (titleI18nField) titleI18nField.value = JSON.stringify(titleI18n);
+      if (descI18nField) descI18nField.value = JSON.stringify(descriptionI18n);
+      
+      const titleField = document.getElementById('dish-title') as HTMLInputElement;
+      const descField = document.getElementById('dish-description') as HTMLInputElement;
+      
+      if (titleField) titleField.value = titleI18n.en;
+      if (descField) descField.value = descriptionI18n.en;
+    }
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        initLanguageSelector();
+        
+        const form = document.getElementById('dish-form');
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            serializeI18nFields();
+          });
+        }
+      });
+    } else {
+      initLanguageSelector();
+      
+      const form = document.getElementById('dish-form');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          serializeI18nFields();
+        });
+      }
+    }
+  </script>
 ) : (
   <div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
     <div class="mb-4 p-3 bg-blue-900/30 border border-blue-600/30 rounded-lg">

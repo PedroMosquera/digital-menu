@@ -23,9 +23,6 @@ export const LANGUAGE_LABELS = {
 const STORAGE_KEY = 'menu-language';
 const DEFAULT_LANGUAGE: Language = 'en';
 
-/**
- * Detect browser language and map to supported languages
- */
 export function detectBrowserLanguage(): Language {
   if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
 
@@ -54,9 +51,6 @@ export function getCurrentLanguage(): Language {
   return detected;
 }
 
-/**
- * Set current language and persist to localStorage
- */
 export function setCurrentLanguage(lang: Language): void {
   if (typeof window === 'undefined') return;
   
@@ -66,31 +60,20 @@ export function setCurrentLanguage(lang: Language): void {
   }
   
   localStorage.setItem(STORAGE_KEY, lang);
-  
-  // Dispatch custom event for components to react to language change
   window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: lang } }));
 }
 
-/**
- * Validate if a string is a supported language
- */
 export function isValidLanguage(lang: string): lang is Language {
-  return lang === 'en' || lang === 'es' || lang === 'ca';
+  return ['en', 'es', 'ca'].includes(lang);
 }
 
-/**
- * Get translated text for current language
- */
 export function getTranslation(i18nText: I18nText | null | undefined, fallback: string = ''): string {
   if (!i18nText) return fallback;
   
   const lang = getCurrentLanguage();
-  return i18nText[lang] || i18nText.en || fallback;
+  return i18nText[lang] || i18nText.en || '';
 }
 
-/**
- * Create empty i18n text object
- */
 export function createEmptyI18n(): I18nText {
   return {
     en: '',
@@ -99,9 +82,6 @@ export function createEmptyI18n(): I18nText {
   };
 }
 
-/**
- * Check if all translations are empty
- */
 export function isEmptyI18n(i18nText: I18nText | null | undefined): boolean {
   if (!i18nText) return true;
   return !i18nText.en && !i18nText.es && !i18nText.ca;

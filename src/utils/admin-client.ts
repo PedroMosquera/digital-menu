@@ -18,17 +18,58 @@ export function initializeAdminDashboard() {
   }
 
   // Edit dish functionality
-  window.editDish = function(id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean, isAdmin: boolean = true) {
+  window.editDish = function(
+    id: string, 
+    title: string, 
+    description: string, 
+    price: number, 
+    section: string, 
+    imageUrl: string, 
+    videoUrl: string, 
+    disabled: boolean,
+    isAdmin: boolean,
+    titleI18n?: any,
+    descriptionI18n?: any
+  ) {
     (document.getElementById('form-title') as HTMLElement).textContent = 'Edit Dish';
     (document.getElementById('form-action') as HTMLInputElement).value = 'update';
     (document.getElementById('submit-button') as HTMLElement).textContent = 'Update Dish';
     (document.getElementById('cancel-button') as HTMLElement).style.display = 'block';
     
     (document.getElementById('dish-id') as HTMLInputElement).value = id;
-    (document.getElementById('dish-title') as HTMLInputElement).value = title;
-    (document.getElementById('dish-description') as HTMLTextAreaElement).value = description;
-    (document.getElementById('dish-price') as HTMLInputElement).value = price.toString();
-    (document.getElementById('dish-section') as HTMLSelectElement).value = section;
+    
+    const titleInput = document.getElementById('dish-title') as HTMLInputElement;
+    const descInput = document.getElementById('dish-description') as HTMLTextAreaElement;
+    const priceInput = document.getElementById('dish-price') as HTMLInputElement;
+    const sectionInput = document.getElementById('dish-section') as HTMLSelectElement;
+    const disabledInput = document.getElementById('dish-disabled') as HTMLInputElement;
+
+    if (titleInput) titleInput.value = title;
+    if (descInput) descInput.value = description;
+    if (priceInput) priceInput.value = price.toString();
+    if (sectionInput) sectionInput.value = section;
+    if (disabledInput) disabledInput.checked = disabled;
+    
+    if (titleI18n) {
+      const titleEnInput = document.getElementById('dish-title-en') as HTMLInputElement;
+      const titleEsInput = document.getElementById('dish-title-es') as HTMLInputElement;
+      const titleCaInput = document.getElementById('dish-title-ca') as HTMLInputElement;
+      
+      if (titleEnInput) titleEnInput.value = titleI18n.en || title;
+      if (titleEsInput) titleEsInput.value = titleI18n.es || '';
+      if (titleCaInput) titleCaInput.value = titleI18n.ca || '';
+    }
+    
+    if (descriptionI18n) {
+      const descEnInput = document.getElementById('dish-description-en') as HTMLTextAreaElement;
+      const descEsInput = document.getElementById('dish-description-es') as HTMLTextAreaElement;
+      const descCaInput = document.getElementById('dish-description-ca') as HTMLTextAreaElement;
+      
+      if (descEnInput) descEnInput.value = descriptionI18n.en || description;
+      if (descEsInput) descEsInput.value = descriptionI18n.es || '';
+      if (descCaInput) descCaInput.value = descriptionI18n.ca || '';
+    }
+    
     (document.getElementById('existing-image-url') as HTMLInputElement).value = imageUrl;
     (document.getElementById('existing-video-url') as HTMLInputElement).value = videoUrl;
 

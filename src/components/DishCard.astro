@@ -125,7 +125,6 @@ const { title, description, title_i18n, description_i18n, image, video, price, s
 <script>
   import { getCurrentLanguage, getTranslation } from '../utils/i18n';
 
-  // Update dish card text based on current language
   function updateDishCardLanguage(card: Element) {
     const titleEl = card.querySelector('[data-dish-title]');
     const descEl = card.querySelector('[data-dish-description]');
@@ -140,9 +139,7 @@ const { title, description, title_i18n, description_i18n, image, video, price, s
         if (titleData[currentLang]) {
           titleEl.textContent = titleData[currentLang];
         }
-      } catch (e) {
-        // Use fallback title if JSON parsing fails
-      }
+      } catch (e) {}
     }
     
     if (descEl && descI18n) {
@@ -152,16 +149,13 @@ const { title, description, title_i18n, description_i18n, image, video, price, s
         if (descData[currentLang]) {
           descEl.textContent = descData[currentLang];
         }
-      } catch (e) {
-        // Use fallback description if JSON parsing fails
-      }
+      } catch (e) {}
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     const cards = document.querySelectorAll('.dish-card');
     
-    // Update all cards on page load
     cards.forEach(card => updateDishCardLanguage(card));
     
     const mediaObserver = new IntersectionObserver((entries) => {
