@@ -3,6 +3,8 @@ import type { User } from '@supabase/supabase-js';
 
 export type UserRole = 'admin' | 'client';
 
+export type UserRole = 'admin' | 'client';
+
 export interface AdminUser extends User {
   user_metadata: {
     is_admin?: boolean;
@@ -53,6 +55,8 @@ export async function getAuthenticatedAdmin(): Promise<AdminUser | null> {
  */
 export async function getAuthenticatedUser(): Promise<AdminUser | null> {
   const { data: { user }, error } = await supabase.auth.getUser();
+
+  console.log('HERE', user);
   
   if (error || !user) {
     return null;

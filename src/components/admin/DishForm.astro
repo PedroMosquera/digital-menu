@@ -13,18 +13,18 @@ const isAdmin = userRole === 'admin';
   <div class="bg-gray-900/40 border border-gray-700/50 rounded-xl p-6 shadow-xl backdrop-blur-sm">
     <h2 id="form-title" class="text-2xl font-serif font-bold text-white mb-6" data-i18n="addNewDish">Add New Dish</h2>
     
-    <div class="mb-4">
-      <label for="lang-selector" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="editingLanguage">
-        Editing Language
-      </label>
-      <select 
-        id="lang-selector" 
-        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
-      >
-        <option value="en">English</option>
-        <option value="es">Español</option>
-        <option value="ca">Català</option>
-      </select>
+    <div class="mb-6 border-b border-gray-700/50">
+      <div class="flex gap-2" role="tablist">
+        <button type="button" class="lang-tab px-4 py-2 text-sm font-medium transition-colors border-b-2 border-transparent hover:text-amber-400" data-lang="en" role="tab" aria-selected="true">
+          EN - English
+        </button>
+        <button type="button" class="lang-tab px-4 py-2 text-sm font-medium transition-colors border-b-2 border-transparent hover:text-amber-400" data-lang="es" role="tab" aria-selected="false">
+          ES - Español
+        </button>
+        <button type="button" class="lang-tab px-4 py-2 text-sm font-medium transition-colors border-b-2 border-transparent hover:text-amber-400" data-lang="ca" role="tab" aria-selected="false">
+          CA - Català
+        </button>
+      </div>
     </div>
 
     <form id="dish-form" method="POST" enctype="multipart/form-data" class="space-y-6">
@@ -87,6 +87,18 @@ const isAdmin = userRole === 'admin';
 
       <div class="lang-content hidden" data-lang-content="ca">
         <div>
+          <label for="dish-title-ca" class="block text-sm font-medium text-gray-300 mb-2">
+            Títol (Català) *
+          </label>
+          <input
+            type="text"
+            id="dish-title-ca"
+            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+            placeholder="Introdueix títol en català"
+          />
+        </div>
+      <div class="lang-content hidden" data-lang-content="ca">
+        <div>
           <label for="dish-title-ca" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="titleLabel">
             Title *
           </label>
@@ -108,6 +120,10 @@ const isAdmin = userRole === 'admin';
             placeholder="Introdueix descripció en català"
           ></textarea>
         </div>
+      </div>
+
+      <input type="hidden" id="dish-title" name="title" value="" />
+      <input type="hidden" id="dish-description" name="description" value="" />
       </div>
 
       <input type="hidden" id="dish-title" name="title" value="" />
@@ -205,13 +221,90 @@ const isAdmin = userRole === 'admin';
         onclick="resetForm()"
         class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors font-medium"
         style="display: none;"
-        data-i18n="cancelButton"
-      >
-        Cancel
-      </button>
     </div>
-    </form>
-  </div>
+  
+  <script>
+    function initLanguageTabs() {
+      const tabs = document.querySelectorAll('.lang-tab');
+      const contents = document.querySelectorAll('.lang-content');
+      
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const lang = tab.getAttribute('data-lang');
+          
+          tabs.forEach(t => {
+            t.classList.remove('text-amber-400', 'border-amber-400');
+            t.classList.add('text-gray-400');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.remove('text-gray-400');
+          tab.classList.add('text-amber-400', 'border-amber-400');
+          tab.setAttribute('aria-selected', 'true');
+          
+          contents.forEach(content => {
+            if (content.getAttribute('data-lang-content') === lang) {
+              content.classList.remove('hidden');
+            } else {
+              content.classList.add('hidden');
+            }
+          });
+        });
+      });
+      
+      if (tabs.length > 0) {
+        tabs[0].classList.add('text-amber-400', 'border-amber-400');
+        tabs[0].classList.remove('text-gray-400');
+      }
+    }
+    
+    function serializeI18nFields() {
+      const titleI18n = {
+        en: (document.getElementById('dish-title-en') as HTMLInputElement)?.value || '',
+        es: (document.getElementById('dish-title-es') as HTMLInputElement)?.value || '',
+        ca: (document.getElementById('dish-title-ca') as HTMLInputElement)?.value || '',
+      };
+      
+      const descriptionI18n = {
+        en: (document.getElementById('dish-description-en') as HTMLTextAreaElement)?.value || '',
+        es: (document.getElementById('dish-description-es') as HTMLTextAreaElement)?.value || '',
+        ca: (document.getElementById('dish-description-ca') as HTMLTextAreaElement)?.value || '',
+      };
+      
+      const titleI18nField = document.getElementById('title-i18n') as HTMLInputElement;
+      const descI18nField = document.getElementById('description-i18n') as HTMLInputElement;
+      
+      if (titleI18nField) titleI18nField.value = JSON.stringify(titleI18n);
+      if (descI18nField) descI18nField.value = JSON.stringify(descriptionI18n);
+      
+      const titleField = document.getElementById('dish-title') as HTMLInputElement;
+      const descField = document.getElementById('dish-description') as HTMLInputElement;
+      
+      if (titleField) titleField.value = titleI18n.en;
+      if (descField) descField.value = descriptionI18n.en;
+    }
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        initLanguageTabs();
+        
+        const form = document.getElementById('dish-form');
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            serializeI18nFields();
+          });
+        }
+      });
+    } else {
+      initLanguageTabs();
+      
+      const form = document.getElementById('dish-form');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          serializeI18nFields();
+        });
+      }
+    }
+  </script>
   
   <script>
     import { ADMIN_TRANSLATIONS } from '../../utils/admin-i18n';
@@ -246,17 +339,17 @@ const isAdmin = userRole === 'admin';
       const contents = document.querySelectorAll('.lang-content');
       
       if (selector) {
-        selector.addEventListener('change', () => {
+      selector.addEventListener('change', () => {
           const selectedLang = selector.value as Language;
-          
-          contents.forEach(content => {
-            if (content.getAttribute('data-lang-content') === selectedLang) {
-              content.classList.remove('hidden');
-            } else {
-              content.classList.add('hidden');
-            }
-          });
+        
+        contents.forEach(content => {
+          if (content.getAttribute('data-lang-content') === selectedLang) {
+            content.classList.remove('hidden');
+          } else {
+            content.classList.add('hidden');
+          }
         });
+      });
       }
       
       const currentLang = getCurrentLanguage();
