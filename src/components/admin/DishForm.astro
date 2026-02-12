@@ -87,18 +87,6 @@ const isAdmin = userRole === 'admin';
 
       <div class="lang-content hidden" data-lang-content="ca">
         <div>
-          <label for="dish-title-ca" class="block text-sm font-medium text-gray-300 mb-2">
-            Títol (Català) *
-          </label>
-          <input
-            type="text"
-            id="dish-title-ca"
-            class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
-            placeholder="Introdueix títol en català"
-          />
-        </div>
-      <div class="lang-content hidden" data-lang-content="ca">
-        <div>
           <label for="dish-title-ca" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="titleLabel">
             Title *
           </label>
@@ -120,10 +108,6 @@ const isAdmin = userRole === 'admin';
             placeholder="Introdueix descripció en català"
           ></textarea>
         </div>
-      </div>
-
-      <input type="hidden" id="dish-title" name="title" value="" />
-      <input type="hidden" id="dish-description" name="description" value="" />
       </div>
 
       <input type="hidden" id="dish-title" name="title" value="" />
@@ -221,7 +205,13 @@ const isAdmin = userRole === 'admin';
         onclick="resetForm()"
         class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors font-medium"
         style="display: none;"
+        data-i18n="cancelButton"
+      >
+        Cancel
+      </button>
     </div>
+    </form>
+  </div>
   
   <script>
     function initLanguageTabs() {
