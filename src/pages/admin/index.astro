@@ -164,7 +164,7 @@ const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as A
 <AdminLayout>
   <div class="min-h-screen bg-gradient-to-b from-[#3a3a3c] to-[#2d2d2f]/40 p-4">
     <div class="max-w-7xl mx-auto">
-      <AdminHeader adminEmail={adminUser.email || ''} />
+      <AdminHeader adminEmail={adminUser.email || 'Admin'} userRole={userRole} />
       <AdminMessage message={message} error={error} />
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">

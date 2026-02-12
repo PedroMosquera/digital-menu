@@ -1,9 +1,16 @@
 ---
+import type { UserRole } from '../../utils/auth';
+import LanguageSwitcher from '../LanguageSwitcher.astro';
+
 interface Props {
   adminEmail: string;
+  userRole: UserRole | null;
+  userName?: string;
 }
 
-const { adminEmail } = Astro.props;
+const { adminEmail, userRole, userName } = Astro.props;
+const isAdmin = userRole === 'admin';
+const isClient = userRole === 'client';
 ---
 
 <div class="flex justify-between items-center mb-8">
@@ -11,13 +18,16 @@ const { adminEmail } = Astro.props;
     <h1 class="text-3xl font-serif font-bold text-white">Admin Dashboard</h1>
     <p class="text-gray-400 mt-1">Welcome back, {adminEmail}</p>
   </div>
-  <form method="POST" class="inline">
-    <input type="hidden" name="action" value="logout" />
-    <button
-      type="submit"
-      class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors font-medium text-sm border border-gray-600"
-    >
-      Logout
-    </button>
-  </form>
+  <div class="flex items-center gap-4">
+    <LanguageSwitcher />
+    <form method="POST" class="inline">
+      <input type="hidden" name="action" value="logout" />
+      <button
+        type="submit"
+        class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors font-medium text-sm border border-gray-600"
+      >
+        Logout
+      </button>
+    </form>
+  </div>
 </div>
