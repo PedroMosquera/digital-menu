@@ -58,7 +58,7 @@ const navigationSections = grouped.map(section => ({
     <div class="md:hidden fixed inset-0 snap-y snap-mandatory overflow-y-auto" id="mobile-dish-container">
       {grouped.map((section) => (
         section.items.map(dish => (
-          <div class="snap-start snap-always h-screen w-full flex-shrink-0">
+          <div class="snap-start snap-always h-[95vh] w-full flex-shrink-0">
             <DishCard
               title={dish.title}
               description={dish.description}
