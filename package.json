@@ -13,6 +13,10 @@
     "start": "node ./dist/server/entry.mjs",
     "check": "astro check",
     "lint": "eslint src --ext .ts,.tsx,.astro",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "vitest --ui",
     "postinstall": "astro check"
   },
   "packageManager": "pnpm@10.14.0",
@@ -31,10 +35,15 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/node": "^22.7.9",
+    "@vitest/ui": "^1.0.4",
+    "@vitest/coverage-v8": "^1.0.4",
     "eslint": "^9.15.0",
     "eslint-plugin-astro": "^1.2.4",
+    "happy-dom": "^12.10.3",
+    "jsdom": "^23.0.1",
     "typescript": "^5.6.3",
-    "vite": "^7.1.1"
+    "vite": "^7.1.1",
+    "vitest": "^1.0.4"
   },
   "engines": {
     "node": ">=20.0.0"
