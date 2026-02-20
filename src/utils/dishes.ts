@@ -11,6 +11,7 @@ export interface Dish {
   section: string;
   image: string;
   video?: string;
+  allergens?: string[];
 }
 
 export interface DishSection {
@@ -46,6 +47,7 @@ export async function fetchDishes(): Promise<{ dishes: Dish[]; error: any }> {
     section: d.section,
     image: d.image_url,
     video: d.video_url ?? undefined,
+    allergens: d.allergens ?? [],
   }));
 
   return { dishes, error: null };

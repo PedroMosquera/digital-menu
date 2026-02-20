@@ -2,7 +2,7 @@
 
 declare global {
   interface Window {
-    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean, isAdmin?: boolean) => void;
+    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean, isAdmin?: boolean, titleI18n?: any, descriptionI18n?: any, allergens?: string[]) => void;
     resetForm: () => void;
     showToast: (message: string, type?: 'success' | 'error') => void;
   }
@@ -29,7 +29,8 @@ export function initializeAdminDashboard() {
     disabled: boolean,
     isAdmin: boolean,
     titleI18n?: any,
-    descriptionI18n?: any
+    descriptionI18n?: any,
+    allergens?: string[]
   ) {
     (document.getElementById('form-title') as HTMLElement).textContent = 'Edit Dish';
     (document.getElementById('form-action') as HTMLInputElement).value = 'update';
@@ -77,6 +78,12 @@ export function initializeAdminDashboard() {
     if (disabledEl) {
       disabledEl.checked = !!disabled;
     }
+    
+    // Populate allergen checkboxes
+    const allergenCheckboxes = document.querySelectorAll('input[name="allergen_checkbox"]') as NodeListOf<HTMLInputElement>;
+    allergenCheckboxes.forEach(checkbox => {
+      checkbox.checked = allergens ? allergens.includes(checkbox.value) : false;
+    });
     
     // Enable form fields when a dish is selected for editing
     (document.getElementById('dish-title') as HTMLInputElement).disabled = false;

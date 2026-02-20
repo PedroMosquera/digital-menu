@@ -1,6 +1,8 @@
 ---
 import type { AdminDish } from '../../utils/admin-handlers';
 import type { UserRole } from '../../utils/auth';
+import type { AllergenId } from '../../utils/allergens';
+import AllergenIcon from '../AllergenIcon.astro';
 
 interface Props {
   dishes: AdminDish[];
@@ -71,7 +73,7 @@ groupedDishes.sort((a, b) => {
     </div>
   )}
   
-  <div class="max-h-[600px] overflow-y-auto" id="dishes-container">
+  <div class="max-h-[920px] overflow-y-auto" id="dishes-container">
     {groupedDishes && groupedDishes.length > 0 ? (
       <div class="space-y-6">
         {groupedDishes.map((group) => (
@@ -136,7 +138,7 @@ groupedDishes.sort((a, b) => {
                       </label>
                       <button
                         type="button"
-                        onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'}, ${isAdmin}, ${dish.title_i18n ? JSON.stringify(dish.title_i18n) : 'null'}, ${dish.description_i18n ? JSON.stringify(dish.description_i18n) : 'null'})`}
+                        onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'}, ${isAdmin}, ${dish.title_i18n ? JSON.stringify(dish.title_i18n) : 'null'}, ${dish.description_i18n ? JSON.stringify(dish.description_i18n) : 'null'}, ${dish.allergens ? JSON.stringify(dish.allergens) : '[]'})`}
                         class="text-amber-400 hover:text-amber-300 text-sm whitespace-nowrap transition-colors"
                       >
                         Edit
@@ -157,6 +159,15 @@ groupedDishes.sort((a, b) => {
                     </div>
                   </div>
                   <p class="text-sm text-gray-300 mb-3 leading-relaxed">{dish.description}</p>
+                  {dish.allergens && dish.allergens.length > 0 && (
+                    <div class="flex flex-wrap gap-1 mb-3">
+                      {dish.allergens.map((allergenId) => (
+                        <span class="inline-flex items-center gap-1 bg-amber-900/20 text-amber-300 px-2 py-1 rounded border border-amber-600/30 text-xs">
+                          <AllergenIcon id={allergenId as any} size={12} class="text-amber-400" />
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <div class="flex gap-2 text-xs">
                     {dish.image_url && (
                       <span class="bg-gray-800/50 text-gray-300 px-2 py-1 rounded border border-gray-600/30 text-xs">📷 Image</span>

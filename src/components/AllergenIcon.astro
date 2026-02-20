@@ -1,0 +1,72 @@
+---
+import type { AllergenId } from '../utils/allergens';
+
+interface Props {
+  id: AllergenId;
+  size?: number;
+  class?: string;
+}
+
+const { id, size = 20, class: className = '' } = Astro.props;
+---
+
+<svg 
+  width={size} 
+  height={size} 
+  viewBox="0 0 24 24" 
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={`allergen-icon ${className}`}
+>
+  {id === 'gluten' && (
+    <><path d="M12 3v18M9 6l3-3 3 3M7.5 9c0 2 1 3 2 4 .5.5 1 1 1.5 1.5M16.5 9c0 2-1 3-2 4-.5.5-1 1-1.5 1.5M6 12c0 2.5 1 4 2.5 5.5M18 12c0 2.5-1 4-2.5 5.5M9 18l3 3 3-3"/><circle cx="12" cy="21" r="1"/></>
+  )}
+  {id === 'crustaceans' && (
+    <><path d="M4 12c0-3.3 2-6 4.5-7.5L10 6l2-1.5L14 6l1.5-1.5C18 6 20 8.7 20 12v5c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4v-5z" fill="none"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M12 13c-1.5 0-2.5.5-3 1.5M12 13c1.5 0 2.5.5 3 1.5"/><path d="M6 12h2M16 12h2M4 8l2 1M18 8l2 1"/></>
+  )}
+  {id === 'egg' && (
+    <ellipse cx="12" cy="13" rx="6" ry="8" />
+  )}
+  {id === 'fish' && (
+    <><path d="M2 12c0 0 4-6 10-6s10 6 10 6-4 6-10 6S2 12 2 12z"/><ellipse cx="12" cy="12" rx="6" ry="4"/><circle cx="15" cy="11" r="1"/><path d="M2 12l3-2M2 12l3 2M22 12l-3-2M22 12l-3 2"/></>
+  )}
+  {id === 'peanuts' && (
+    <><path d="M8 7c-1.7 0-3 1.8-3 4s1.3 4 3 4c.5 0 1-.2 1.5-.4.5.3 1 .4 1.5.4 1.7 0 3-1.8 3-4 0-1.5-.6-2.8-1.5-3.5C13 6.6 12.5 6 12 6c-.5 0-1 .3-1.5.8C9.5 7.3 8.8 7 8 7z"/><ellipse cx="8.5" cy="11" rx="2" ry="3"/><ellipse cx="13" cy="12" rx="1.8" ry="2.5"/><path d="M8 8c.5-.5 1-1 2-1M13 8c-.3-.5-.8-1-1.5-1"/></>
+  )}
+  {id === 'soy' && (
+    <><path d="M8 6c-1 1-1.5 2.5-1.5 4s.5 3 1.5 4c1 1 2.5 1.5 4 1.5s3-.5 4-1.5c1-1 1.5-2.5 1.5-4s-.5-3-1.5-4c-1-1-2.5-1.5-4-1.5S9 5 8 6z" fill="none"/><circle cx="10" cy="9" r="1.5"/><circle cx="14" cy="11" r="1.5"/><circle cx="11" cy="13" r="1.5"/><path d="M7 5L5 3M17 5l2-2M7 16l-2 2M17 16l2 2"/></>
+  )}
+  {id === 'dairy' && (
+    <><rect x="7" y="4" width="10" height="16" rx="1"/><path d="M9 4V2h6v2M7 9h10M10 13v4M14 13v4M12 2v2"/><path d="M17 7V6a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1"/></>
+  )}
+  {id === 'nuts' && (
+    <><ellipse cx="12" cy="15" rx="5" ry="6"/><path d="M9 9c0-1.7 1.3-3 3-3s3 1.3 3 3v3H9V9z"/><path d="M10 15c0 1.1.9 2 2 2s2-.9 2-2M12 6V4M10 7L8.5 5.5M14 7l1.5-1.5"/><circle cx="10.5" cy="14" r=".5"/><circle cx="13.5" cy="16" r=".5"/></>
+  )}
+  {id === 'celery' && (
+    <><path d="M9 22V10M12 22V6M15 22V10"/><path d="M7 10c0-1.1.9-2 2-2M11 6c0-1.1.9-2 2-2M15 10c0-1.1-.9-2-2-2"/><path d="M9 4c-.5-.5-1-1-1-2M12 2c0-.5.5-1 1-1.5M15 4c.5-.5 1-1 1-2"/><ellipse cx="9" cy="9" rx="1.5" ry="2"/><ellipse cx="12" cy="5" rx="1.5" ry="2"/><ellipse cx="15" cy="9" rx="1.5" ry="2"/></>
+  )}
+  {id === 'mustard' && (
+    <><path d="M10 2h4l1 6v10a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V8l1-6z"/><rect x="9" y="8" width="6" height="2"/><circle cx="12" cy="4" r="1.5"/><path d="M11 11h2M11 14h2M11 17h2"/></>
+  )}
+  {id === 'sesame' && (
+    <><ellipse cx="12" cy="12" rx="7" ry="9" fill="none"/><ellipse cx="10" cy="8" rx="1.2" ry="1.5"/><ellipse cx="14" cy="9" rx="1" ry="1.3"/><ellipse cx="9" cy="12" rx="1.3" ry="1.6"/><ellipse cx="15" cy="13" rx="1.1" ry="1.4"/><ellipse cx="11" cy="16" rx="1.2" ry="1.5"/><ellipse cx="13" cy="17" rx="1" ry="1.2"/></>
+  )}
+  {id === 'sulfites' && (
+    <><circle cx="12" cy="12" r="9" fill="none"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/><path d="M11 12c0-2.5-1.5-4-3-4M13 12c0-2.5 1.5-4 3-4"/></>
+  )}
+  {id === 'lupin' && (
+    <><ellipse cx="9" cy="10" rx="2.5" ry="3.5"/><ellipse cx="15" cy="10" rx="2.5" ry="3.5"/><ellipse cx="9" cy="16" rx="2.5" ry="3.5"/><ellipse cx="15" cy="16" rx="2.5" ry="3.5"/><path d="M12 6v12M9 7c1-.5 2-.5 3 0M15 7c-1-.5-2-.5-3 0M9 13c1-.5 2-.5 3 0M15 13c-1-.5-2-.5-3 0"/></>
+  )}
+  {id === 'mollusks' && (
+    <><path d="M12 4c-4 0-7 3-7 7 0 2 .8 3.8 2 5l3 4 3-4c1.2-1.2 2-3 2-5 0-4-3-7-7-7z" fill="none"/><path d="M12 4v16M8 7c1.3-1 2.7-1.5 4-1.5M16 7c-1.3-1-2.7-1.5-4-1.5M7 11c1.5-1 3.3-1.5 5-1.5M17 11c-1.5-1-3.3-1.5-5-1.5M8 15c1.3-.7 2.7-1 4-1M16 15c-1.3-.7-2.7-1-4-1"/></>
+  )}
+</svg>
+
+<style>
+  .allergen-icon {
+    display: inline-block;
+  }
+</style>

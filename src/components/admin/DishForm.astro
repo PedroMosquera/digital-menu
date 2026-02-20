@@ -1,5 +1,7 @@
 ---
 import type { UserRole } from '../../utils/auth';
+import { ALLERGENS } from '../../utils/allergens';
+import AllergenIcon from '../AllergenIcon.astro';
 
 interface Props {
   userRole: UserRole | null;
@@ -34,6 +36,7 @@ const isAdmin = userRole === 'admin';
     <input type="hidden" id="existing-video-url" name="existing_video_url" value="" />
     <input type="hidden" name="title_i18n" id="title-i18n" value="" />
     <input type="hidden" name="description_i18n" id="description-i18n" value="" />
+    <input type="hidden" name="allergens" id="allergens-json" value="[]" />
 
       <div class="lang-content" data-lang-content="en">
         <div>
@@ -146,6 +149,34 @@ const isAdmin = userRole === 'admin';
         <option value="Desserts" data-i18n="desserts">Desserts</option>
         <option value="Appetizers" data-i18n="appetizers">Appetizers</option>
       </select>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-300 mb-3">
+        Allergens
+      </label>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+        {Object.entries(ALLERGENS).map(([id, names]) => (
+          <label class="flex items-center gap-2 p-2 bg-black/30 rounded-lg cursor-pointer hover:bg-black/50 transition-colors border border-gray-700/30 has-[:checked]:border-amber-600/50 has-[:checked]:bg-amber-900/10">
+            <input
+              type="checkbox"
+              name="allergen_checkbox"
+              value={id}
+              class="w-4 h-4 appearance-none border-2 border-gray-600/60 rounded bg-black/40 checked:bg-amber-600 checked:border-amber-600 focus:ring-2 focus:ring-amber-600/50 focus:ring-offset-0 cursor-pointer transition-all relative checked:after:content-['✓'] checked:after:absolute checked:after:text-white checked:after:text-xs checked:after:left-[1px] checked:after:top-[-2px]"
+            />
+            <AllergenIcon id={id as any} size={16} class="text-gray-300" />
+            <span 
+              class="text-xs text-gray-300" 
+              data-i18n-allergen={id}
+              data-en={names.en}
+              data-es={names.es}
+              data-ca={names.ca}
+            >
+              {names.en}
+            </span>
+          </label>
+        ))}
+      </div>
     </div>
 
     <div>
@@ -273,6 +304,13 @@ const isAdmin = userRole === 'admin';
       if (descField) descField.value = descriptionI18n.en;
     }
     
+    function serializeAllergens() {
+      const checkboxes = document.querySelectorAll<HTMLInputElement>('input[name="allergen_checkbox"]:checked');
+      const selected = Array.from(checkboxes).map(cb => cb.value);
+      const allergensField = document.getElementById('allergens-json') as HTMLInputElement;
+      if (allergensField) allergensField.value = JSON.stringify(selected);
+    }
+    
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
         initLanguageTabs();
@@ -281,6 +319,7 @@ const isAdmin = userRole === 'admin';
         if (form) {
           form.addEventListener('submit', (e) => {
             serializeI18nFields();
+            serializeAllergens();
           });
         }
       });
@@ -291,6 +330,7 @@ const isAdmin = userRole === 'admin';
       if (form) {
         form.addEventListener('submit', (e) => {
           serializeI18nFields();
+          serializeAllergens();
         });
       }
     }
@@ -306,6 +346,15 @@ const isAdmin = userRole === 'admin';
         const key = el.getAttribute('data-i18n') as keyof typeof ADMIN_TRANSLATIONS.en;
         if (key && ADMIN_TRANSLATIONS[lang][key]) {
           el.textContent = ADMIN_TRANSLATIONS[lang][key];
+        }
+      });
+      
+      const allergenLabels = document.querySelectorAll('[data-i18n-allergen]');
+      allergenLabels.forEach(el => {
+        const langKey = `data-${lang}`;
+        const translation = el.getAttribute(langKey);
+        if (translation) {
+          el.textContent = translation;
         }
       });
       

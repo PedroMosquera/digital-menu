@@ -148,6 +148,8 @@ const mappedDishes: AdminDish[] = (dishesData ?? []).map((d: any) => ({
   id: d.id,
   title: d.title,
   description: d.description,
+  title_i18n: d.title_i18n,
+  description_i18n: d.description_i18n,
   price: typeof d.price === 'number' ? d.price : parseFloat(d.price ?? '0'),
   section: d.section,
   disabled: !!d.disabled,
@@ -155,6 +157,7 @@ const mappedDishes: AdminDish[] = (dishesData ?? []).map((d: any) => ({
   video: d.video_url ?? undefined,
   image_url: d.image_url || '',
   video_url: d.video_url || '',
+  allergens: d.allergens ?? [],
 }));
 
 const groupedDishes = groupDishesBySection(mappedDishes);

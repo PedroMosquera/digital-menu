@@ -13,6 +13,7 @@ export interface AdminDish {
   video?: string;
   image_url: string;
   video_url: string;
+  allergens?: string[];
 }
 
 export interface FormProcessingResult {
@@ -35,6 +36,14 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
   const disabled = formData.get('disabled') != null;
   const imageFile = formData.get('image') as File;
   const videoFile = formData.get('video') as File;
+  
+  const allergensJson = formData.get('allergens') as string;
+  let allergens: string[] = [];
+  try {
+    allergens = allergensJson ? JSON.parse(allergensJson) : [];
+  } catch {
+    allergens = [];
+  }
 
   if (!title || !description || isNaN(price) || !section) {
     return { success: false, error: 'Please fill in all required fields' };
@@ -80,6 +89,7 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       disabled,
       image_url,
       video_url,
+      allergens,
     };
 
     const { error: insertError } = await supabase
@@ -128,6 +138,14 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
     if (descriptionI18nStr) description_i18n = JSON.parse(descriptionI18nStr);
   } catch (e) {
     return { success: false, error: 'Invalid translation data format' };
+  }
+  
+  const allergensJson = formData.get('allergens') as string;
+  let allergens: string[] = [];
+  try {
+    allergens = allergensJson ? JSON.parse(allergensJson) : [];
+  } catch {
+    allergens = [];
   }
 
   if (!title || !description || isNaN(price) || !section) {
@@ -196,6 +214,7 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
       disabled,
       image_url,
       video_url,
+      allergens,
     };
 
     const { error: updateError } = await supabase
