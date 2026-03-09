@@ -2,8 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DishCard from '../components/DishCard.astro';
 import StickyNavigation from '../components/StickyNavigation.astro';
+import MenuTypeBadge from '../components/MenuTypeBadge.astro';
 import { fetchDishes, groupDishesBySection } from '../utils/dishes';
 import { fetchMenuSettings } from '../utils/menu-settings';
+import { getSectionTranslation } from '../utils/i18n';
 
 const { dishes, error } = await fetchDishes();
 
@@ -38,16 +40,21 @@ const navigationSections = grouped.map(section => ({
       </button>
     )}
     
-    <nav id="section-nav" class="absolute top-4 left-0 right-0 z-30 px-4 transition-all duration-300">
+    <div id="menu-type-badge" class="absolute top-[76px] left-0 right-0 z-30 flex justify-center transition-all duration-300">
+      <MenuTypeBadge menuType="BRUNCH" />
+    </div>
+    
+    <nav id="section-nav" class="absolute top-[108px] left-0 right-0 z-30 px-4 transition-all duration-300">
       <div class="flex justify-center items-center gap-2 md:gap-3 overflow-x-auto scrollbar-hide">
         {navigationSections.map((section, idx) => (
           <button
             class="section-nav-pill px-4 py-2 text-sm md:text-base font-medium text-gray-300 whitespace-nowrap transition-all duration-300 relative"
             data-section-id={section.id}
             data-section-index={idx}
+            data-section-name={section.name}
             type="button"
           >
-            <span class="relative z-10">{section.name}</span>
+            <span class="relative z-10" data-section-label>{getSectionTranslation(section.name)}</span>
             <div class="absolute inset-0 bg-black/40 backdrop-blur-md rounded-full opacity-0 transition-opacity duration-300"></div>
             <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-amber-500 transition-all duration-300"></div>
           </button>
@@ -88,8 +95,8 @@ const navigationSections = grouped.map(section => ({
             data-section-name={section.name}
             data-section-index={sectionIndex}
           >
-            <h2 class="text-3xl font-serif font-bold mb-8 text-center text-white relative">
-              {section.name}
+            <h2 class="text-3xl font-serif font-bold mb-8 text-center text-white relative" data-section-heading data-section-name={section.name}>
+              <span data-section-label>{getSectionTranslation(section.name)}</span>
               <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-20 h-0.5 bg-gradient-to-r from-transparent via-amber-600/60 to-transparent mt-3"></div>
             </h2>
             
@@ -217,13 +224,21 @@ const navigationSections = grouped.map(section => ({
           if (scrollDelta > 5 && isHeaderVisible) {
             header.style.opacity = '0';
             header.style.pointerEvents = 'none';
-            (sectionNav as HTMLElement).style.top = '1rem';
+            const menuTypeBadge = document.getElementById('menu-type-badge');
+            if (menuTypeBadge) {
+              menuTypeBadge.style.top = '0.75rem';
+            }
+            (sectionNav as HTMLElement).style.top = '2.75rem';
             isHeaderVisible = false;
           } else if (scrollDelta < -5 && !isHeaderVisible) {
             header.style.opacity = '1';
             header.style.pointerEvents = 'auto';
             const headerHeight = header.offsetHeight;
-            (sectionNav as HTMLElement).style.top = `${headerHeight + 16}px`;
+            const menuTypeBadge = document.getElementById('menu-type-badge');
+            if (menuTypeBadge) {
+              menuTypeBadge.style.top = `${headerHeight + 12}px`;
+            }
+            (sectionNav as HTMLElement).style.top = `${headerHeight + 44}px`;
             isHeaderVisible = true;
           }
           
@@ -264,14 +279,35 @@ const navigationSections = grouped.map(section => ({
     setupBrandingButton();
     
     if (isMobile && header && sectionNav) {
+      const menuTypeBadge = document.getElementById('menu-type-badge');
       const adjustNavPosition = () => {
         const headerHeight = header.offsetHeight;
-        sectionNav.style.top = `${headerHeight + 16}px`;
+        if (menuTypeBadge) {
+          menuTypeBadge.style.top = `${headerHeight + 12}px`;
+        }
+        sectionNav.style.top = `${headerHeight + 44}px`;
       };
       
       adjustNavPosition();
       window.addEventListener('resize', adjustNavPosition);
     }
+    
+    // Handle language change for section translations
+    import { getSectionTranslation } from '../utils/i18n';
+    
+    window.addEventListener('languagechange', () => {
+      // Update all section labels
+      const sectionLabels = document.querySelectorAll('[data-section-label]');
+      sectionLabels.forEach((label) => {
+        const container = label.closest('[data-section-name]');
+        if (container) {
+          const sectionName = container.getAttribute('data-section-name');
+          if (sectionName) {
+            label.textContent = getSectionTranslation(sectionName);
+          }
+        }
+      });
+    });
   </script>
 
   <style>

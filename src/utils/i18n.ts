@@ -86,3 +86,43 @@ export function isEmptyI18n(i18nText: I18nText | null | undefined): boolean {
   if (!i18nText) return true;
   return !i18nText.en && !i18nText.es && !i18nText.ca;
 }
+
+// Section name translations for public menu
+export const SECTION_TRANSLATIONS: Record<string, I18nText> = {
+  'Starters': {
+    en: 'Starters',
+    es: 'Entrantes',
+    ca: 'Entrants',
+  },
+  'Main Dishes': {
+    en: 'Main Dishes',
+    es: 'Platos Principales',
+    ca: 'Plats Principals',
+  },
+  'Drinks': {
+    en: 'Drinks',
+    es: 'Bebidas',
+    ca: 'Begudes',
+  },
+  'Desserts': {
+    en: 'Desserts',
+    es: 'Postres',
+    ca: 'Postres',
+  },
+  'Appetizers': {
+    en: 'Appetizers',
+    es: 'Aperitivos',
+    ca: 'Aperitius',
+  },
+};
+
+/**
+ * Get translated section name
+ */
+export function getSectionTranslation(sectionName: string): string {
+  const translations = SECTION_TRANSLATIONS[sectionName];
+  if (!translations) return sectionName;
+  
+  const lang = getCurrentLanguage();
+  return translations[lang] || translations.en || sectionName;
+}

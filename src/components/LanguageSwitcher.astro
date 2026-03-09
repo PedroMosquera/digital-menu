@@ -78,7 +78,6 @@
       mobileSelector.addEventListener('change', () => {
         const newLang = mobileSelector.value as Language;
         setCurrentLanguage(newLang);
-        window.location.reload();
       });
     }
     
@@ -94,7 +93,6 @@
         buttons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         setCurrentLanguage(newLang);
-        window.location.reload();
       });
     });
   }
