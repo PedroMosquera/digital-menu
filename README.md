@@ -322,9 +322,7 @@ pnpm run preview          # Preview production build locally
 
 # Production builds
 pnpm run build            # Default Node.js SSR build
-pnpm run build:vercel     # Vercel optimized build
 pnpm run build:netlify    # Netlify optimized build
-pnpm run build:static     # Static build (GitHub Pages)
 
 # Quality & Testing
 pnpm run check            # TypeScript type checking
@@ -336,9 +334,7 @@ pnpm start                # Start production server
 
 This POC is production-ready and can be deployed to multiple platforms:
 
-- **[Vercel](https://vercel.com)** - Recommended for SSR (use `pnpm run build:vercel`)
 - **[Netlify](https://netlify.com)** - Great for edge deployment (use `pnpm run build:netlify`)
-- **[GitHub Pages](https://pages.github.com)** - Free static hosting (use `pnpm run build:static`)
 - **Self-hosted** - VPS or cloud servers (use `pnpm run build`)
 
 See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for detailed deployment instructions and [`PRODUCTION-CHECKLIST.md`](./PRODUCTION-CHECKLIST.md) for a complete production checklist.
