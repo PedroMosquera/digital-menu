@@ -40,7 +40,7 @@ const navigationSections = grouped.map(section => ({
       </button>
     )}
     
-    <div id="menu-type-badge" class="absolute top-[76px] left-0 right-0 z-30 flex justify-center transition-all duration-300">
+    <div id="menu-type-badge" class="absolute top-[76px] left-0 right-0 z-30 flex justify-center transition-all duration-300 pointer-events-none">
       <MenuTypeBadge menuType="BRUNCH" />
     </div>
     
@@ -55,8 +55,7 @@ const navigationSections = grouped.map(section => ({
             type="button"
           >
             <span class="relative z-10" data-section-label>{getSectionTranslation(section.name)}</span>
-            <div class="absolute inset-0 bg-black/40 backdrop-blur-md rounded-full opacity-0 transition-opacity duration-300"></div>
-            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-amber-500 transition-all duration-300"></div>
+            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent transition-all duration-300"></div>
           </button>
         ))}
       </div>
@@ -65,7 +64,11 @@ const navigationSections = grouped.map(section => ({
     <div class="md:hidden fixed inset-0 snap-y snap-mandatory overflow-y-auto" id="mobile-dish-container">
       {grouped.map((section) => (
         section.items.map(dish => (
-          <div class="snap-start snap-always h-[95vh] w-full flex-shrink-0">
+          <div 
+            class="snap-start snap-always h-[95vh] w-full flex-shrink-0"
+            data-dish-item
+            data-section={section.name.toLowerCase().replace(/\s+/g, '-')}
+          >
             <DishCard
               title={dish.title}
               description={dish.description}
@@ -141,20 +144,17 @@ const navigationSections = grouped.map(section => ({
         
         navButtons.forEach((btn) => {
           const btnSection = (btn as HTMLElement).dataset.sectionId;
-          const bg = btn.querySelector('.bg-black\\/40');
-          const underline = btn.querySelector('.bg-amber-500');
+          const underline = btn.querySelector('.bg-gradient-to-r');
           
           if (btnSection === currentSection) {
             btn.classList.add('text-white');
             btn.classList.remove('text-gray-300');
-            if (bg) (bg as HTMLElement).style.opacity = '1';
             if (underline) {
-              (underline as HTMLElement).style.width = '80%';
+              (underline as HTMLElement).style.width = '100%';
             }
           } else {
             btn.classList.remove('text-white');
             btn.classList.add('text-gray-300');
-            if (bg) (bg as HTMLElement).style.opacity = '0';
             if (underline) {
               (underline as HTMLElement).style.width = '0';
             }
@@ -170,20 +170,17 @@ const navigationSections = grouped.map(section => ({
         });
         
         navButtons.forEach((btn, idx) => {
-          const bg = btn.querySelector('.bg-black\\/40');
-          const underline = btn.querySelector('.bg-amber-500');
+          const underline = btn.querySelector('.bg-gradient-to-r');
           
           if (idx === currentSectionIndex) {
             btn.classList.add('text-white');
             btn.classList.remove('text-gray-300');
-            if (bg) (bg as HTMLElement).style.opacity = '1';
             if (underline) {
-              (underline as HTMLElement).style.width = '80%';
+              (underline as HTMLElement).style.width = '100%';
             }
           } else {
             btn.classList.remove('text-white');
             btn.classList.add('text-gray-300');
-            if (bg) (bg as HTMLElement).style.opacity = '0';
             if (underline) {
               (underline as HTMLElement).style.width = '0';
             }
