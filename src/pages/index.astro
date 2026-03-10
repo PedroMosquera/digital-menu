@@ -292,8 +292,8 @@ const navigationSections = grouped.map(section => ({
     // Handle language change for section translations
     import { getSectionTranslation } from '../utils/i18n';
     
-    window.addEventListener('languagechange', () => {
-      // Update all section labels
+    // Function to update all section labels
+    function updateSectionLabels() {
       const sectionLabels = document.querySelectorAll('[data-section-label]');
       sectionLabels.forEach((label) => {
         const container = label.closest('[data-section-name]');
@@ -304,7 +304,13 @@ const navigationSections = grouped.map(section => ({
           }
         }
       });
-    });
+    }
+    
+    // Update labels on initial load
+    updateSectionLabels();
+    
+    // Update labels when language changes
+    window.addEventListener('languagechange', updateSectionLabels);
   </script>
 
   <style>
