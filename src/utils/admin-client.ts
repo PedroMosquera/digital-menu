@@ -2,7 +2,7 @@
 
 declare global {
   interface Window {
-    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean, isAdmin?: boolean, titleI18n?: any, descriptionI18n?: any, allergens?: string[]) => void;
+    editDish: (id: string, title: string, description: string, price: number, section: string, imageUrl: string, videoUrl: string, disabled: boolean, isAdmin: boolean, titleI18n?: any, descriptionI18n?: any, allergens?: string[]) => void;
     resetForm: () => void;
     showToast: (message: string, type?: 'success' | 'error') => void;
   }
@@ -51,25 +51,21 @@ export function initializeAdminDashboard() {
     if (sectionInput) sectionInput.value = section;
     if (disabledInput) disabledInput.checked = disabled;
     
-    if (titleI18n) {
-      const titleEnInput = document.getElementById('dish-title-en') as HTMLInputElement;
-      const titleEsInput = document.getElementById('dish-title-es') as HTMLInputElement;
-      const titleCaInput = document.getElementById('dish-title-ca') as HTMLInputElement;
-      
-      if (titleEnInput) titleEnInput.value = titleI18n.en || title;
-      if (titleEsInput) titleEsInput.value = titleI18n.es || '';
-      if (titleCaInput) titleCaInput.value = titleI18n.ca || '';
-    }
-    
-    if (descriptionI18n) {
-      const descEnInput = document.getElementById('dish-description-en') as HTMLTextAreaElement;
-      const descEsInput = document.getElementById('dish-description-es') as HTMLTextAreaElement;
-      const descCaInput = document.getElementById('dish-description-ca') as HTMLTextAreaElement;
-      
-      if (descEnInput) descEnInput.value = descriptionI18n.en || description;
-      if (descEsInput) descEsInput.value = descriptionI18n.es || '';
-      if (descCaInput) descCaInput.value = descriptionI18n.ca || '';
-    }
+    const titleEnInput = document.getElementById('dish-title-en') as HTMLInputElement;
+    const titleEsInput = document.getElementById('dish-title-es') as HTMLInputElement;
+    const titleCaInput = document.getElementById('dish-title-ca') as HTMLInputElement;
+
+    if (titleEnInput) titleEnInput.value = (titleI18n && titleI18n.en) ? titleI18n.en : title;
+    if (titleEsInput) titleEsInput.value = (titleI18n && titleI18n.es) ? titleI18n.es : '';
+    if (titleCaInput) titleCaInput.value = (titleI18n && titleI18n.ca) ? titleI18n.ca : '';
+
+    const descEnInput = document.getElementById('dish-description-en') as HTMLTextAreaElement;
+    const descEsInput = document.getElementById('dish-description-es') as HTMLTextAreaElement;
+    const descCaInput = document.getElementById('dish-description-ca') as HTMLTextAreaElement;
+
+    if (descEnInput) descEnInput.value = (descriptionI18n && descriptionI18n.en) ? descriptionI18n.en : description;
+    if (descEsInput) descEsInput.value = (descriptionI18n && descriptionI18n.es) ? descriptionI18n.es : '';
+    if (descCaInput) descCaInput.value = (descriptionI18n && descriptionI18n.ca) ? descriptionI18n.ca : '';
     
     (document.getElementById('existing-image-url') as HTMLInputElement).value = imageUrl;
     (document.getElementById('existing-video-url') as HTMLInputElement).value = videoUrl;

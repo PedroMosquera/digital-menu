@@ -1,11 +1,13 @@
 import { supabase } from '../../lib/supabase';
-import { getAuthenticatedUser, getUserRole, canCreateDishes, canEditMedia } from './auth';
+import { getAuthenticatedUser, getUserRole, canCreateDishes, canEditMedia, uploadFile, deleteFile } from './auth';
 import type { I18nText } from './i18n';
 
 export interface AdminDish {
   id: string;
-  title: I18nText;
-  description: I18nText;
+  title: string;
+  description: string;
+  title_i18n?: I18nText;
+  description_i18n?: I18nText;
   price: number;
   section: string;
   disabled: boolean;
@@ -29,20 +31,52 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
     return { success: false, error: 'Unauthorized: Only admins can create dishes' };
   }
 
-  const title = formData.get('title') as string;
-  const description = formData.get('description') as string;
   const price = parseFloat(formData.get('price') as string);
   const section = formData.get('section') as string;
   const disabled = formData.get('disabled') != null;
   const imageFile = formData.get('image') as File;
   const videoFile = formData.get('video') as File;
-  
-  const allergensJson = formData.get('allergens') as string;
-  let allergens: string[] = [];
-  try {
-    allergens = allergensJson ? JSON.parse(allergensJson) : [];
-  } catch {
-    allergens = [];
+
+  const titleEn = (formData.get('title_en') as string) || '';
+  const titleEs = (formData.get('title_es') as string) || '';
+  const titleCa = (formData.get('title_ca') as string) || '';
+  const descEn = (formData.get('description_en') as string) || '';
+  const descEs = (formData.get('description_es') as string) || '';
+  const descCa = (formData.get('description_ca') as string) || '';
+
+  const hasLangFields = !!(titleEn || titleEs || titleCa);
+
+  const title = titleEn || (formData.get('title') as string) || '';
+  const description = descEn || (formData.get('description') as string) || '';
+
+  let title_i18n: I18nText | undefined;
+  let description_i18n: I18nText | undefined;
+
+  if (hasLangFields) {
+    title_i18n = { en: titleEn, es: titleEs, ca: titleCa };
+    description_i18n = { en: descEn, es: descEs, ca: descCa };
+  } else {
+    const titleI18nStr = formData.get('title_i18n') as string;
+    const descriptionI18nStr = formData.get('description_i18n') as string;
+    try {
+      if (titleI18nStr) title_i18n = JSON.parse(titleI18nStr);
+      if (descriptionI18nStr) description_i18n = JSON.parse(descriptionI18nStr);
+    } catch (e) {
+      return { success: false, error: 'Invalid translation data format' };
+    }
+  }
+
+  const allergenCheckboxValues = formData.getAll('allergen_checkbox') as string[];
+  let allergens: string[];
+  if (allergenCheckboxValues.length > 0) {
+    allergens = allergenCheckboxValues;
+  } else {
+    const allergensJson = formData.get('allergens') as string;
+    try {
+      allergens = allergensJson ? JSON.parse(allergensJson) : [];
+    } catch {
+      allergens = [];
+    }
   }
 
   if (!title || !description || isNaN(price) || !section) {
@@ -84,6 +118,8 @@ export async function processCreateDish(formData: FormData): Promise<FormProcess
       id: crypto.randomUUID(),
       title,
       description,
+      title_i18n,
+      description_i18n,
       price,
       section,
       disabled,
@@ -118,34 +154,55 @@ export async function processUpdateDish(formData: FormData): Promise<FormProcess
   }
 
   const id = formData.get('id') as string;
-  const title = formData.get('title') as string;
-  const description = formData.get('description') as string;
   const price = parseFloat(formData.get('price') as string);
   const section = formData.get('section') as string;
   const disabled = formData.get('disabled') != null;
   const imageFile = formData.get('image') as File;
   const videoFile = formData.get('video') as File;
-  
-  // Get i18n translations
-  const titleI18nStr = formData.get('title_i18n') as string;
-  const descriptionI18nStr = formData.get('description_i18n') as string;
-  
+
+  // Read language-specific fields submitted directly from admin form.
+  // Fall back to legacy hidden fields for the client form.
+  const titleEn = (formData.get('title_en') as string) || '';
+  const titleEs = (formData.get('title_es') as string) || '';
+  const titleCa = (formData.get('title_ca') as string) || '';
+  const descEn = (formData.get('description_en') as string) || '';
+  const descEs = (formData.get('description_es') as string) || '';
+  const descCa = (formData.get('description_ca') as string) || '';
+
+  const hasLangFields = !!(titleEn || titleEs || titleCa);
+
+  const title = titleEn || (formData.get('title') as string) || '';
+  const description = descEn || (formData.get('description') as string) || '';
+
   let title_i18n: I18nText | undefined;
   let description_i18n: I18nText | undefined;
-  
-  try {
-    if (titleI18nStr) title_i18n = JSON.parse(titleI18nStr);
-    if (descriptionI18nStr) description_i18n = JSON.parse(descriptionI18nStr);
-  } catch (e) {
-    return { success: false, error: 'Invalid translation data format' };
+
+  if (hasLangFields) {
+    title_i18n = { en: titleEn, es: titleEs, ca: titleCa };
+    description_i18n = { en: descEn, es: descEs, ca: descCa };
+  } else {
+    const titleI18nStr = formData.get('title_i18n') as string;
+    const descriptionI18nStr = formData.get('description_i18n') as string;
+    try {
+      if (titleI18nStr) title_i18n = JSON.parse(titleI18nStr);
+      if (descriptionI18nStr) description_i18n = JSON.parse(descriptionI18nStr);
+    } catch (e) {
+      return { success: false, error: 'Invalid translation data format' };
+    }
   }
-  
-  const allergensJson = formData.get('allergens') as string;
-  let allergens: string[] = [];
-  try {
-    allergens = allergensJson ? JSON.parse(allergensJson) : [];
-  } catch {
-    allergens = [];
+
+  // Read allergens from individual checkboxes if present; else fall back to JSON field.
+  const allergenCheckboxValues = formData.getAll('allergen_checkbox') as string[];
+  let allergens: string[];
+  if (allergenCheckboxValues.length > 0) {
+    allergens = allergenCheckboxValues;
+  } else {
+    const allergensJson = formData.get('allergens') as string;
+    try {
+      allergens = allergensJson ? JSON.parse(allergensJson) : [];
+    } catch {
+      allergens = [];
+    }
   }
 
   if (!title || !description || isNaN(price) || !section) {
