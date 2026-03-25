@@ -29,7 +29,7 @@ const isAdmin = userRole === 'admin';
       </div>
     </div>
 
-    <form id="dish-form" method="POST" enctype="multipart/form-data" class="space-y-6">
+    <form id="dish-form" method="POST" enctype="multipart/form-data" class="space-y-6" data-form-role="admin">
     <input type="hidden" id="form-action" name="action" value="create" />
     <input type="hidden" id="dish-id" name="id" value="" />
     <input type="hidden" id="existing-image-url" name="existing_image_url" value="" />
@@ -257,16 +257,16 @@ const isAdmin = userRole === 'admin';
       </p>
     </div>
     
-    <h2 id="form-title" class="text-xl font-serif font-bold text-white mb-4">Edit Dish</h2>
+    <h2 id="form-title" class="text-xl font-serif font-bold text-white mb-4" data-i18n="editDish">Edit Dish</h2>
     
-    <form id="dish-form" method="POST" class="space-y-4">
+    <form id="dish-form" method="POST" class="space-y-4" data-form-role="client">
       <input type="hidden" id="form-action" name="action" value="update" />
       <input type="hidden" id="dish-id" name="id" value="" />
       <input type="hidden" id="existing-image-url" name="existing_image_url" value="" />
       <input type="hidden" id="existing-video-url" name="existing_video_url" value="" />
 
       <div>
-        <label for="dish-title" class="block text-sm font-medium text-gray-300 mb-2">
+        <label for="dish-title" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="titleLabel">
           Title *
         </label>
         <input
@@ -281,7 +281,7 @@ const isAdmin = userRole === 'admin';
       </div>
 
       <div>
-        <label for="dish-description" class="block text-sm font-medium text-gray-300 mb-2">
+        <label for="dish-description" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="descriptionLabel">
           Description *
         </label>
         <textarea
@@ -297,7 +297,7 @@ const isAdmin = userRole === 'admin';
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label for="dish-price" class="block text-sm font-medium text-gray-300 mb-2">
+          <label for="dish-price" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="priceLabel">
             Price (€) *
           </label>
           <input
@@ -314,7 +314,7 @@ const isAdmin = userRole === 'admin';
         </div>
 
         <div>
-          <label for="dish-section" class="block text-sm font-medium text-gray-300 mb-2">
+          <label for="dish-section" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="sectionLabel">
             Section *
           </label>
           <select
@@ -336,7 +336,7 @@ const isAdmin = userRole === 'admin';
 
       <div>
         <label class="flex items-center justify-between gap-4 text-sm text-gray-300 select-none">
-          <span>Hide from menu</span>
+          <span data-i18n="hideFromMenu">Hide from menu</span>
           <span class="relative inline-flex">
             <input
               type="checkbox"
@@ -358,7 +358,7 @@ const isAdmin = userRole === 'admin';
           disabled
           class="flex-1 bg-amber-700 hover:bg-amber-600 text-white py-3 px-6 rounded-lg transition-colors font-medium shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Update Dish
+          <span id="submit-button-text" data-i18n="updateButton">Update Dish</span>
         </button>
         <button
           type="button"
@@ -367,7 +367,7 @@ const isAdmin = userRole === 'admin';
           disabled
           class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Clear
+          <span data-i18n="clearButton">Clear</span>
         </button>
       </div>
     </form>

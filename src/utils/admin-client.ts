@@ -32,9 +32,19 @@ export function initializeAdminDashboard() {
     descriptionI18n?: any,
     allergens?: string[]
   ) {
-    (document.getElementById('form-title') as HTMLElement).textContent = 'Edit Dish';
+    import('./i18n').then(({ getCurrentLanguage }) => {
+      import('./admin-i18n').then(({ ADMIN_TRANSLATIONS }) => {
+        const lang = getCurrentLanguage();
+        const t = ADMIN_TRANSLATIONS[lang];
+        const formTitle = document.getElementById('form-title');
+        if (formTitle) formTitle.textContent = t.editDish;
+        const submitText = document.getElementById('submit-button-text');
+        if (submitText) submitText.textContent = t.updateButton;
+        const submitBtn = document.getElementById('submit-button') as HTMLButtonElement | null;
+        if (submitBtn && !submitText) submitBtn.textContent = t.updateButton;
+      });
+    });
     (document.getElementById('form-action') as HTMLInputElement).value = 'update';
-    (document.getElementById('submit-button') as HTMLElement).textContent = 'Update Dish';
     (document.getElementById('cancel-button') as HTMLElement).style.display = 'block';
     
     (document.getElementById('dish-id') as HTMLInputElement).value = id;
@@ -118,13 +128,23 @@ export function initializeAdminDashboard() {
   // Reset form to create mode (admin) or clear mode (client)
   window.resetForm = function() {
     const submitButton = document.getElementById('submit-button') as HTMLElement;
-    const isClient = submitButton.textContent === 'Update Dish'; // Client forms always show "Update Dish"
+    const form = document.getElementById('dish-form') as HTMLFormElement | null;
+    const isClient = form?.dataset.formRole === 'client';
     
     if (!isClient) {
       // Admin: return to create mode
-      (document.getElementById('form-title') as HTMLElement).textContent = 'Add New Dish';
+      import('./i18n').then(({ getCurrentLanguage }) => {
+        import('./admin-i18n').then(({ ADMIN_TRANSLATIONS }) => {
+          const t = ADMIN_TRANSLATIONS[getCurrentLanguage()];
+          const formTitle = document.getElementById('form-title');
+          if (formTitle) formTitle.textContent = t.addNewDish;
+          const submitText = document.getElementById('submit-button-text');
+          if (submitText) submitText.textContent = t.createButton;
+          const btn = document.getElementById('submit-button') as HTMLButtonElement | null;
+          if (btn && !submitText) btn.textContent = t.createButton;
+        });
+      });
       (document.getElementById('form-action') as HTMLInputElement).value = 'create';
-      submitButton.textContent = 'Create Dish';
       (document.getElementById('cancel-button') as HTMLElement).style.display = 'none';
     } else {
       // Client: disable form fields again until next dish is selected
@@ -178,21 +198,9 @@ export function initializeAdminDashboard() {
     }, 3000);
   }
 
-  // Check for success messages and show toast with current language
+  // Clean up URL params after the green banner has rendered them
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.has('dish_created') || urlParams.has('dish_updated') || urlParams.has('dish_deleted') || urlParams.has('settings_updated')) {
-    import('./i18n').then(({ getCurrentLanguage }) => {
-      import('./admin-i18n').then(({ ADMIN_TRANSLATIONS }) => {
-        const lang = getCurrentLanguage();
-        const t = ADMIN_TRANSLATIONS[lang];
-        let msg = '';
-        if (urlParams.get('dish_created') === 'true') msg = t.dishCreated;
-        else if (urlParams.get('dish_updated') === 'true') msg = t.dishUpdated;
-        else if (urlParams.get('dish_deleted') === 'true') msg = t.dishDeleted;
-        else if (urlParams.get('settings_updated') === 'true') msg = t.settingsUpdated;
-        if (msg) window.showToast(msg);
-        window.history.replaceState({}, document.title, window.location.pathname);
-      });
-    });
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 }

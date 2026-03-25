@@ -1,15 +1,20 @@
 ---
+import { ADMIN_TRANSLATIONS } from '../../utils/admin-i18n';
+
 interface Props {
   message?: string;
   error?: string;
 }
 
 const { message, error } = Astro.props;
+const messageText = message
+  ? (ADMIN_TRANSLATIONS.en[message as keyof typeof ADMIN_TRANSLATIONS.en] ?? message)
+  : '';
 ---
 
 {message && (
   <div class="bg-green-900/30 border border-green-500/50 text-green-300 p-4 rounded-lg mb-6 shadow-lg">
-    {message}
+    <span data-i18n={message}>{messageText}</span>
   </div>
 )}
 

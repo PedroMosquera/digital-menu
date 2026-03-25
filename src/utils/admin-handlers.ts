@@ -314,9 +314,9 @@ export async function processDeleteDish(formData: FormData): Promise<FormProcess
 }
 
 export function getSuccessMessage(url: URL): string {
-  if (url.searchParams.get('dish_created') === 'true') return 'Dish created successfully!';
-  if (url.searchParams.get('dish_updated') === 'true') return 'Dish updated successfully!';
-  if (url.searchParams.get('dish_deleted') === 'true') return 'Dish deleted successfully!';
-  if (url.searchParams.get('settings_updated') === 'true') return 'Menu settings updated successfully!';
+  if (url.searchParams.get('dish_created') === 'true') return 'dishCreated';
+  if (url.searchParams.get('dish_updated') === 'true') return 'dishUpdated';
+  if (url.searchParams.get('dish_deleted') === 'true') return 'dishDeleted';
+  if (url.searchParams.get('settings_updated') === 'true') return 'settingsUpdated';
   return '';
 }

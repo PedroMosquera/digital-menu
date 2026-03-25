@@ -37,9 +37,9 @@ groupedDishes.sort((a, b) => {
 
 <div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
   <div class="flex items-center justify-between gap-4 mb-4">
-    <h2 class="text-xl font-serif font-bold text-white">Existing Dishes</h2>
+    <h2 class="text-xl font-serif font-bold text-white" data-i18n="existingDishes">Existing Dishes</h2>
     <label class="flex items-center gap-3 text-sm text-gray-300 select-none">
-      <span class="whitespace-nowrap">Show hidden dishes</span>
+      <span class="whitespace-nowrap" data-i18n="showHiddenDishes">Show hidden dishes</span>
       <span class="relative inline-flex">
         <input
           id="include-disabled-dishes"
@@ -90,8 +90,8 @@ groupedDishes.sort((a, b) => {
                 <div class="empty-section-message hidden py-6 px-4 text-center bg-gray-800/20 rounded-lg border border-gray-700/30">
                   <p class="text-gray-400 text-sm">
                     <span class="inline-block mb-1">👁️‍🗨️</span><br />
-                    All dishes in this section are hidden.<br />
-                    <span class="text-xs text-gray-500">Toggle "Show hidden dishes" to view them.</span>
+                    <span data-i18n="allDishesHidden">All dishes in this section are hidden.</span><br />
+                    <span class="text-xs text-gray-500" data-i18n="toggleShowHidden">Toggle "Show hidden dishes" to view them.</span>
                   </p>
                 </div>
               )}
@@ -118,7 +118,7 @@ groupedDishes.sort((a, b) => {
                     </div>
                     <div class="flex gap-4 flex-shrink-0 items-center">
                       <label class="flex items-center gap-2 text-xs text-gray-300 select-none">
-                        <span class="whitespace-nowrap">Visible on menu</span>
+                        <span class="whitespace-nowrap" data-i18n="visibleOnMenu">Visible on menu</span>
                         <span class="relative inline-flex items-center justify-center" data-toggle-container>
                           <input
                             type="checkbox"
@@ -143,7 +143,7 @@ groupedDishes.sort((a, b) => {
                         onclick={`editDish('${dish.id}', '${dish.title.replace(/'/g, "\\'")}', '${dish.description.replace(/'/g, "\\'")}', ${dish.price}, '${dish.section}', '${dish.image_url || ''}', '${dish.video_url || ''}', ${dish.disabled ? 'true' : 'false'}, ${isAdmin}, ${dish.title_i18n ? JSON.stringify(dish.title_i18n) : 'null'}, ${dish.description_i18n ? JSON.stringify(dish.description_i18n) : 'null'}, ${dish.allergens ? JSON.stringify(dish.allergens) : '[]'})`}
                         class="text-amber-400 hover:text-amber-300 text-sm whitespace-nowrap transition-colors"
                       >
-                        Edit
+                        <span data-i18n="editButton">Edit</span>
                       </button>
                       <form method="POST" class="inline">
                         <input type="hidden" name="action" value="delete" />
@@ -155,7 +155,7 @@ groupedDishes.sort((a, b) => {
                           onclick="return confirm('Are you sure you want to delete this dish?')"
                           class="text-red-400 hover:text-red-300 text-sm whitespace-nowrap transition-colors"
                         >
-                          Delete
+                          <span data-i18n="deleteButton">Delete</span>
                         </button>
                       </form>
                     </div>
@@ -185,13 +185,14 @@ groupedDishes.sort((a, b) => {
         ))}
       </div>
     ) : (
-      <p class="text-gray-400 text-center py-8">No dishes found. Create your first dish above!</p>
+      <p class="text-gray-400 text-center py-8" data-i18n="noDishesFound">No dishes found. Create your first dish above!</p>
     )}
   </div>
 </div>
 
 <script>
   import { getCurrentLanguage, getSectionTranslation } from '../../utils/i18n';
+  import { ADMIN_TRANSLATIONS } from '../../utils/admin-i18n';
 
   // Section navigation
   const scrollButtons = document.querySelectorAll('[data-scroll-to-section]');
@@ -255,10 +256,11 @@ groupedDishes.sort((a, b) => {
         
         if (navText) {
           const translated = getSectionTranslation(sectionName || '');
+          const hiddenWord = ADMIN_TRANSLATIONS[getCurrentLanguage()].hiddenWord;
           if (showDisabled) {
             navText.textContent = `${translated} (${totalCount})`;
           } else {
-            navText.textContent = `${translated} (${visibleCount}${hiddenCount !== '0' ? ` + ${hiddenCount} hidden` : ''})`;
+            navText.textContent = `${translated} (${visibleCount}${hiddenCount !== '0' ? ` + ${hiddenCount} ${hiddenWord}` : ''})`;
           }
         }
       }
@@ -476,10 +478,11 @@ groupedDishes.sort((a, b) => {
       const vis = btn.dataset.sectionVisibleCount || '0';
       const hid = btn.dataset.sectionHiddenCount || '0';
       const translated = getSectionTranslation(name);
+      const hiddenWord = ADMIN_TRANSLATIONS[getCurrentLanguage()].hiddenWord;
       if (showDisabled) {
         el.textContent = `${translated} (${parseInt(vis) + parseInt(hid)})`;
       } else {
-        el.textContent = `${translated} (${vis}${hid !== '0' ? ` + ${hid} hidden` : ''})`;
+        el.textContent = `${translated} (${vis}${hid !== '0' ? ` + ${hid} ${hiddenWord}` : ''})`;
       }
     });
 

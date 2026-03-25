@@ -15,8 +15,8 @@ const isClient = userRole === 'client';
 
 <div class="flex justify-between items-center mb-8">
   <div>
-    <h1 class="text-3xl font-serif font-bold text-white">Admin Dashboard</h1>
-    <p class="text-gray-400 mt-1">Welcome back, {adminEmail}</p>
+    <h1 class="text-3xl font-serif font-bold text-white" data-i18n="adminDashboard">Admin Dashboard</h1>
+    <p class="text-gray-400 mt-1"><span data-i18n="welcomeBack">Welcome back,</span> {adminEmail}</p>
   </div>
   <div class="flex items-center gap-4">
     <LanguageSwitcher />
@@ -26,7 +26,7 @@ const isClient = userRole === 'client';
         type="submit"
         class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors font-medium text-sm border border-gray-600"
       >
-        Logout
+        <span data-i18n="logout">Logout</span>
       </button>
     </form>
   </div>

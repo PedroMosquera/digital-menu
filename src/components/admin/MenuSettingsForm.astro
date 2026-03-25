@@ -9,14 +9,14 @@ const { settings } = Astro.props;
 ---
 
 <div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
-  <h2 class="text-xl font-serif font-bold text-white mb-4">Menu Settings</h2>
+  <h2 class="text-xl font-serif font-bold text-white mb-4" data-i18n="menuSettings">Menu Settings</h2>
 
   <form method="POST" class="space-y-4">
     <input type="hidden" name="action" value="update_menu_settings" />
 
     <div>
       <label for="restaurant-name" class="block text-sm font-medium text-gray-300 mb-2">
-        Restaurant name
+        <span data-i18n="restaurantName">Restaurant name</span>
       </label>
       <input
         id="restaurant-name"
@@ -30,7 +30,7 @@ const { settings } = Astro.props;
 
     <div>
       <label class="flex items-center justify-between gap-4 text-sm text-gray-300 select-none">
-        <span>Show prices</span>
+        <span data-i18n="showPrices">Show prices</span>
         <span class="relative inline-flex">
           <input
             type="checkbox"
@@ -47,7 +47,7 @@ const { settings } = Astro.props;
 
     <div>
       <label for="google-review-url" class="block text-sm font-medium text-gray-300 mb-2">
-        Google review link
+        <span data-i18n="googleReviewLink">Google review link</span>
       </label>
       <input
         id="google-review-url"
@@ -108,7 +108,7 @@ const { settings } = Astro.props;
         type="submit"
         class="w-full bg-amber-700 hover:bg-amber-600 text-white py-3 px-6 rounded-lg transition-colors font-medium shadow-lg"
       >
-        Save settings
+        <span data-i18n="saveSettings">Save settings</span>
       </button>
     </div>
   </form>

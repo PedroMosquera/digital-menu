@@ -93,7 +93,7 @@ const hasAnySocialLinks = !!(instagramUrl || facebookUrl || tiktokUrl);
                 <div class="px-2 py-2">
                   <a class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-gray-800/50 transition-colors" href={googleReviewUrl} target="_blank" rel="noopener noreferrer">
                     <i data-lucide="star" class="w-4 h-4"></i>
-                    <span>Leave a Google review</span>
+                    <span data-translate="googleReview">Leave a Google review</span>
                   </a>
                 </div>
               )}
@@ -169,6 +169,33 @@ const hasAnySocialLinks = !!(instagramUrl || facebookUrl || tiktokUrl);
           });
         });
       })();
+    </script>
+    <script>
+      import { getCurrentLanguage } from '../utils/i18n';
+
+      const PUBLIC_UI_TRANSLATIONS = {
+        en: { googleReview: 'Leave a Google review' },
+        es: { googleReview: 'Deja una reseña en Google' },
+        ca: { googleReview: 'Deixa una ressenya a Google' },
+      };
+
+      function translatePublicUI(lang: string) {
+        const t = PUBLIC_UI_TRANSLATIONS[lang as keyof typeof PUBLIC_UI_TRANSLATIONS] ?? PUBLIC_UI_TRANSLATIONS.en;
+        document.querySelectorAll<HTMLElement>('[data-translate]').forEach(el => {
+          const key = el.getAttribute('data-translate') as keyof typeof t;
+          if (key && t[key]) el.textContent = t[key];
+        });
+      }
+
+      window.addEventListener('languagechange', (e: Event) => {
+        translatePublicUI((e as CustomEvent).detail.language);
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => translatePublicUI(getCurrentLanguage()));
+      } else {
+        translatePublicUI(getCurrentLanguage());
+      }
     </script>
     <script is:inline>
       // Initialize Lucide icons after library loads
