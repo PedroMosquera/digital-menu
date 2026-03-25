@@ -189,6 +189,12 @@ const { title, description, title_i18n, description_i18n, image, video, price, s
     });
   }
 
+  function updateAllCards() {
+    document.querySelectorAll('.dish-card').forEach(card => updateDishCardLanguage(card));
+  }
+
+  window.addEventListener('languagechange', updateAllCards);
+
   document.addEventListener('DOMContentLoaded', () => {
     const cards = document.querySelectorAll('.dish-card');
     

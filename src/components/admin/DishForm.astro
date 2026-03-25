@@ -249,155 +249,6 @@ const isAdmin = userRole === 'admin';
     </div>
     </form>
   </div>
-  
-  <script>
-    import { ADMIN_TRANSLATIONS } from '../../utils/admin-i18n';
-    import { getCurrentLanguage, type Language } from '../../utils/i18n';
-
-    function translateAdminUI(lang: Language) {
-      const elements = document.querySelectorAll('[data-i18n]');
-      elements.forEach(el => {
-        const key = el.getAttribute('data-i18n') as keyof typeof ADMIN_TRANSLATIONS.en;
-        if (key && ADMIN_TRANSLATIONS[lang][key]) {
-          el.textContent = ADMIN_TRANSLATIONS[lang][key];
-        }
-      });
-      
-      const allergenLabels = document.querySelectorAll('[data-i18n-allergen]');
-      allergenLabels.forEach(el => {
-        const langKey = `data-${lang}`;
-        const translation = el.getAttribute(langKey);
-        if (translation) {
-          el.textContent = translation;
-        }
-      });
-      
-      const titleEn = document.getElementById('dish-title-en') as HTMLInputElement;
-      const titleEs = document.getElementById('dish-title-es') as HTMLInputElement;
-      const titleCa = document.getElementById('dish-title-ca') as HTMLInputElement;
-      const descEn = document.getElementById('dish-description-en') as HTMLTextAreaElement;
-      const descEs = document.getElementById('dish-description-es') as HTMLTextAreaElement;
-      const descCa = document.getElementById('dish-description-ca') as HTMLTextAreaElement;
-      
-      if (titleEn) titleEn.placeholder = lang === 'en' ? 'Enter English title' : lang === 'es' ? 'Introduce título en inglés' : 'Introdueix títol en anglès';
-      if (titleEs) titleEs.placeholder = lang === 'en' ? 'Enter Spanish title' : lang === 'es' ? 'Introduce título en español' : 'Introdueix títol en espanyol';
-      if (titleCa) titleCa.placeholder = lang === 'en' ? 'Enter Catalan title' : lang === 'es' ? 'Introduce título en catalán' : 'Introdueix títol en català';
-      if (descEn) descEn.placeholder = lang === 'en' ? 'Enter English description' : lang === 'es' ? 'Introduce descripción en inglés' : 'Introdueix descripció en anglès';
-      if (descEs) descEs.placeholder = lang === 'en' ? 'Enter Spanish description' : lang === 'es' ? 'Introduce descripción en español' : 'Introdueix descripció en espanyol';
-      if (descCa) descCa.placeholder = lang === 'en' ? 'Enter Catalan description' : lang === 'es' ? 'Introduce descripción en catalán' : 'Introdueix descripció en català';
-    }
-
-    function initLanguageSelector() {
-      const selector = document.getElementById('lang-selector') as HTMLSelectElement;
-      const contents = document.querySelectorAll('.lang-content');
-      
-      if (selector) {
-      selector.addEventListener('change', () => {
-          const selectedLang = selector.value as Language;
-        
-        contents.forEach(content => {
-          if (content.getAttribute('data-lang-content') === selectedLang) {
-            content.classList.remove('hidden');
-          } else {
-            content.classList.add('hidden');
-          }
-        });
-      });
-      }
-      
-      const currentLang = getCurrentLanguage();
-      translateAdminUI(currentLang);
-      
-      window.addEventListener('languagechange', ((e: CustomEvent) => {
-        translateAdminUI(e.detail.language);
-      }) as EventListener);
-    }
-    
-    function initLanguageTabs() {
-      const tabs = document.querySelectorAll('.lang-tab');
-      const contents = document.querySelectorAll('.lang-content');
-      
-      tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          const lang = tab.getAttribute('data-lang');
-          
-          tabs.forEach(t => {
-            t.classList.remove('text-amber-400', 'border-amber-400');
-            t.classList.add('text-gray-400');
-            t.setAttribute('aria-selected', 'false');
-          });
-          tab.classList.remove('text-gray-400');
-          tab.classList.add('text-amber-400', 'border-amber-400');
-          tab.setAttribute('aria-selected', 'true');
-          
-          contents.forEach(content => {
-            if (content.getAttribute('data-lang-content') === lang) {
-              content.classList.remove('hidden');
-            } else {
-              content.classList.add('hidden');
-            }
-          });
-        });
-      });
-      
-      if (tabs.length > 0) {
-        tabs[0].classList.add('text-amber-400', 'border-amber-400');
-        tabs[0].classList.remove('text-gray-400');
-      }
-    }
-
-    function serializeAllergens() {
-      const checkboxes = document.querySelectorAll<HTMLInputElement>('input[name="allergen_checkbox"]:checked');
-      const selected = Array.from(checkboxes).map(cb => cb.value);
-      const allergensField = document.getElementById('allergens-json') as HTMLInputElement;
-      if (allergensField) allergensField.value = JSON.stringify(selected);
-    }
-
-    function serializeI18nFields() {
-      const titleI18n = {
-        en: (document.getElementById('dish-title-en') as HTMLInputElement)?.value || '',
-        es: (document.getElementById('dish-title-es') as HTMLInputElement)?.value || '',
-        ca: (document.getElementById('dish-title-ca') as HTMLInputElement)?.value || '',
-      };
-      
-      const descriptionI18n = {
-        en: (document.getElementById('dish-description-en') as HTMLTextAreaElement)?.value || '',
-        es: (document.getElementById('dish-description-es') as HTMLTextAreaElement)?.value || '',
-        ca: (document.getElementById('dish-description-ca') as HTMLTextAreaElement)?.value || '',
-      };
-      
-      const titleI18nField = document.getElementById('title-i18n') as HTMLInputElement;
-      const descI18nField = document.getElementById('description-i18n') as HTMLInputElement;
-      
-      if (titleI18nField) titleI18nField.value = JSON.stringify(titleI18n);
-      if (descI18nField) descI18nField.value = JSON.stringify(descriptionI18n);
-      
-      const titleField = document.getElementById('dish-title') as HTMLInputElement;
-      const descField = document.getElementById('dish-description') as HTMLInputElement;
-      
-      if (titleField) titleField.value = titleI18n.en;
-      if (descField) descField.value = descriptionI18n.en;
-    }
-    
-    function init() {
-      initLanguageTabs();
-      initLanguageSelector();
-      
-      const form = document.getElementById('dish-form');
-      if (form) {
-        form.addEventListener('submit', () => {
-          serializeI18nFields();
-          serializeAllergens();
-        });
-      }
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  </script>
 ) : (
   <div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
     <div class="mb-4 p-3 bg-blue-900/30 border border-blue-600/30 rounded-lg">
@@ -522,3 +373,108 @@ const isAdmin = userRole === 'admin';
     </form>
   </div>
 )}
+
+<script>
+  import { ADMIN_TRANSLATIONS } from '../../utils/admin-i18n';
+  import { getCurrentLanguage, type Language } from '../../utils/i18n';
+
+  function translateAdminUI(lang: Language) {
+    const elements = document.querySelectorAll('[data-i18n]');
+    elements.forEach(el => {
+      const key = el.getAttribute('data-i18n') as keyof typeof ADMIN_TRANSLATIONS.en;
+      if (key && ADMIN_TRANSLATIONS[lang] && ADMIN_TRANSLATIONS[lang][key]) {
+        el.textContent = ADMIN_TRANSLATIONS[lang][key];
+      }
+    });
+
+    const allergenLabels = document.querySelectorAll('[data-i18n-allergen]');
+    allergenLabels.forEach(el => {
+      const translation = el.getAttribute(`data-${lang}`);
+      if (translation) el.textContent = translation;
+    });
+  }
+
+  function initLanguageTabs() {
+    const tabs = document.querySelectorAll<HTMLElement>('.lang-tab');
+    const contents = document.querySelectorAll<HTMLElement>('.lang-content');
+    if (tabs.length === 0) return;
+
+    function activateTab(activeTab: HTMLElement) {
+      tabs.forEach(t => {
+        t.classList.remove('text-amber-400', 'border-amber-400');
+        t.classList.add('text-gray-400');
+        t.setAttribute('aria-selected', 'false');
+      });
+      activeTab.classList.remove('text-gray-400');
+      activeTab.classList.add('text-amber-400', 'border-amber-400');
+      activeTab.setAttribute('aria-selected', 'true');
+
+      const lang = activeTab.getAttribute('data-lang');
+      contents.forEach(content => {
+        if (content.getAttribute('data-lang-content') === lang) {
+          content.classList.remove('hidden');
+        } else {
+          content.classList.add('hidden');
+        }
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => activateTab(tab));
+    });
+
+    activateTab(tabs[0]);
+  }
+
+  function serializeAllergens() {
+    const checkboxes = document.querySelectorAll<HTMLInputElement>('input[name="allergen_checkbox"]:checked');
+    const selected = Array.from(checkboxes).map(cb => cb.value);
+    const allergensField = document.getElementById('allergens-json') as HTMLInputElement | null;
+    if (allergensField) allergensField.value = JSON.stringify(selected);
+  }
+
+  function serializeI18nFields() {
+    const titleI18n = {
+      en: (document.getElementById('dish-title-en') as HTMLInputElement | null)?.value || '',
+      es: (document.getElementById('dish-title-es') as HTMLInputElement | null)?.value || '',
+      ca: (document.getElementById('dish-title-ca') as HTMLInputElement | null)?.value || '',
+    };
+    const descriptionI18n = {
+      en: (document.getElementById('dish-description-en') as HTMLTextAreaElement | null)?.value || '',
+      es: (document.getElementById('dish-description-es') as HTMLTextAreaElement | null)?.value || '',
+      ca: (document.getElementById('dish-description-ca') as HTMLTextAreaElement | null)?.value || '',
+    };
+    const titleI18nField = document.getElementById('title-i18n') as HTMLInputElement | null;
+    const descI18nField = document.getElementById('description-i18n') as HTMLInputElement | null;
+    if (titleI18nField) titleI18nField.value = JSON.stringify(titleI18n);
+    if (descI18nField) descI18nField.value = JSON.stringify(descriptionI18n);
+    const titleField = document.getElementById('dish-title') as HTMLInputElement | null;
+    const descField = document.getElementById('dish-description') as HTMLInputElement | null;
+    if (titleField) titleField.value = titleI18n.en;
+    if (descField) descField.value = descriptionI18n.en;
+  }
+
+  function init() {
+    initLanguageTabs();
+
+    translateAdminUI(getCurrentLanguage());
+
+    window.addEventListener('languagechange', ((e: CustomEvent) => {
+      translateAdminUI(e.detail.language as Language);
+    }) as EventListener);
+
+    const form = document.getElementById('dish-form') as HTMLFormElement | null;
+    if (form) {
+      form.addEventListener('submit', () => {
+        serializeI18nFields();
+        serializeAllergens();
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>

@@ -25,6 +25,10 @@ export const ADMIN_TRANSLATIONS = {
     drinks: 'Drinks',
     desserts: 'Desserts',
     appetizers: 'Appetizers',
+    dishCreated: 'Dish created successfully!',
+    dishUpdated: 'Dish updated successfully!',
+    dishDeleted: 'Dish deleted successfully!',
+    settingsUpdated: 'Menu settings updated successfully!',
   },
   es: {
     addNewDish: 'Añadir Nuevo Plato',
@@ -50,6 +54,10 @@ export const ADMIN_TRANSLATIONS = {
     drinks: 'Bebidas',
     desserts: 'Postres',
     appetizers: 'Aperitivos',
+    dishCreated: '¡Plato creado correctamente!',
+    dishUpdated: '¡Plato actualizado correctamente!',
+    dishDeleted: '¡Plato eliminado correctamente!',
+    settingsUpdated: '¡Configuración del menú actualizada!',
   },
   ca: {
     addNewDish: 'Afegir Nou Plat',
@@ -75,6 +83,10 @@ export const ADMIN_TRANSLATIONS = {
     drinks: 'Begudes',
     desserts: 'Postres',
     appetizers: 'Aperitius',
+    dishCreated: 'Plat creat correctament!',
+    dishUpdated: 'Plat actualitzat correctament!',
+    dishDeleted: 'Plat eliminat correctament!',
+    settingsUpdated: 'Configuració del menú actualitzada!',
   },
 } as const;
 

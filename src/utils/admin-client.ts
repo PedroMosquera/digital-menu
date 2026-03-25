@@ -178,16 +178,21 @@ export function initializeAdminDashboard() {
     }, 3000);
   }
 
-  // Check for success messages and show toast
+  // Check for success messages and show toast with current language
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('created') === 'true') {
-    window.showToast('Dish created successfully!');
-    window.history.replaceState({}, document.title, window.location.pathname);
-  } else if (urlParams.get('updated') === 'true') {
-    window.showToast('Dish updated successfully!');
-    window.history.replaceState({}, document.title, window.location.pathname);
-  } else if (urlParams.get('deleted') === 'true') {
-    window.showToast('Dish deleted successfully!');
-    window.history.replaceState({}, document.title, window.location.pathname);
+  if (urlParams.has('dish_created') || urlParams.has('dish_updated') || urlParams.has('dish_deleted') || urlParams.has('settings_updated')) {
+    import('./i18n').then(({ getCurrentLanguage }) => {
+      import('./admin-i18n').then(({ ADMIN_TRANSLATIONS }) => {
+        const lang = getCurrentLanguage();
+        const t = ADMIN_TRANSLATIONS[lang];
+        let msg = '';
+        if (urlParams.get('dish_created') === 'true') msg = t.dishCreated;
+        else if (urlParams.get('dish_updated') === 'true') msg = t.dishUpdated;
+        else if (urlParams.get('dish_deleted') === 'true') msg = t.dishDeleted;
+        else if (urlParams.get('settings_updated') === 'true') msg = t.settingsUpdated;
+        if (msg) window.showToast(msg);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      });
+    });
   }
 }
