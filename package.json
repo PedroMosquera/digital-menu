@@ -5,6 +5,7 @@
   "description": "Digital restaurant menu with admin dashboard",
   "scripts": {
     "dev": "astro dev",
+    "dev:prod": "astro dev --mode production",
     "build": "astro build",
     "build:static": "astro build --config astro.config.static.mjs",
     "build:vercel": "astro build --config astro.config.vercel.mjs",
@@ -17,6 +18,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
     "postinstall": "astro check"
   },
   "packageManager": "pnpm@10.14.0",
