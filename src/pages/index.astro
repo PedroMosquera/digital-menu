@@ -65,6 +65,20 @@ const navigationSections = grouped.map(section => ({
 
     <div id="dish-dots" class="md:hidden fixed right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2 pointer-events-none" aria-hidden="true"></div>
 
+    <div
+      id="swipe-hint"
+      class="md:hidden fixed bottom-10 left-0 right-0 z-40 flex justify-center pointer-events-none"
+      style="display: none; opacity: 0; transition: opacity 0.5s ease;"
+      aria-hidden="true"
+    >
+      <div class="flex flex-col items-center gap-1 text-amber-400/70">
+        <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+        </svg>
+        <span class="text-[10px] tracking-widest uppercase">swipe to browse</span>
+      </div>
+    </div>
+
     <div class="md:hidden fixed inset-0 snap-y snap-mandatory overflow-y-auto" id="mobile-dish-container">
       {grouped.map((section) => (
         section.items.map((dish, itemIndex) => (
@@ -342,6 +356,22 @@ const navigationSections = grouped.map(section => ({
     
     // Update labels when language changes
     window.addEventListener('languagechange', updateSectionLabels);
+
+    // First-visit swipe hint
+    const swipeHint = document.getElementById('swipe-hint');
+    if (isMobile && swipeHint && mobileContainer) {
+      if (!localStorage.getItem('menu-hint-seen')) {
+        swipeHint.style.display = 'flex';
+        requestAnimationFrame(() => { (swipeHint as HTMLElement).style.opacity = '1'; });
+
+        mobileContainer.addEventListener('scroll', function hideHint() {
+          (swipeHint as HTMLElement).style.opacity = '0';
+          setTimeout(() => { (swipeHint as HTMLElement).style.display = 'none'; }, 500);
+          localStorage.setItem('menu-hint-seen', '1');
+          mobileContainer.removeEventListener('scroll', hideHint);
+        }, { once: true });
+      }
+    }
   </script>
 
   <style>
