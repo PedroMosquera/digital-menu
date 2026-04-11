@@ -36,7 +36,7 @@ INSERT INTO auth.users (
   '00000000-0000-0000-0000-000000000001',
   '00000000-0000-0000-0000-000000000000',
   'admin@test.local',
-  crypt('testpassword123', gen_salt('bf')),
+  extensions.crypt('testpassword123', extensions.gen_salt('bf')),
   now(),
   now(),
   now(),
