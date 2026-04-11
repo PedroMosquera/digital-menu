@@ -14,8 +14,11 @@ export interface Props {
   price: number;
   showPrice?: boolean;
   allergens?: string[];
+  dishIndex?: number;
+  sectionTotal?: number;
+  sectionName?: string;
 }
-const { title, description, title_i18n, description_i18n, image, video, price, showPrice = true, allergens = [] } = Astro.props;
+const { title, description, title_i18n, description_i18n, image, video, price, showPrice = true, allergens = [], dishIndex, sectionTotal, sectionName } = Astro.props;
 ---
 <article 
   class="dish-card relative text-white rounded-xl overflow-hidden border border-gray-800/50 shadow-lg h-full"
@@ -113,6 +116,11 @@ const { title, description, title_i18n, description_i18n, image, video, price, s
   )}
 
   <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10 cursor-pointer transition-all duration-300" data-text-container>
+    {(dishIndex !== undefined && sectionTotal !== undefined) && (
+      <p class="text-xs text-gray-400/70 mb-1 font-light tracking-wide" data-dish-counter>
+        {dishIndex} of {sectionTotal} · <span data-counter-section>{sectionName}</span>
+      </p>
+    )}
     <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2 line-clamp-2" data-dish-title>{title}</h2>
     <div class="relative">
       <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300" data-description data-dish-description>{description}</p>

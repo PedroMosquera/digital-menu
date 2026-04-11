@@ -63,10 +63,12 @@ const navigationSections = grouped.map(section => ({
       </div>
     </nav>
 
+    <div id="dish-dots" class="md:hidden fixed right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2 pointer-events-none" aria-hidden="true"></div>
+
     <div class="md:hidden fixed inset-0 snap-y snap-mandatory overflow-y-auto" id="mobile-dish-container">
       {grouped.map((section) => (
-        section.items.map(dish => (
-          <div 
+        section.items.map((dish, itemIndex) => (
+          <div
             class="snap-start snap-always h-[95vh] w-full flex-shrink-0"
             data-dish-item
             data-section={section.name.toLowerCase().replace(/\s+/g, '-')}
@@ -81,6 +83,9 @@ const navigationSections = grouped.map(section => ({
               price={dish.price}
               showPrice={menuSettings?.showPrices ?? true}
               allergens={dish.allergens}
+              dishIndex={itemIndex + 1}
+              sectionTotal={section.items.length}
+              sectionName={section.name}
             />
           </div>
         ))
@@ -130,6 +135,27 @@ const navigationSections = grouped.map(section => ({
     let lastScrollTop = 0;
     let isHeaderVisible = true;
 
+    function updateDots(currentSectionId: string, activeDishEl: Element | null) {
+      const dotsContainer = document.getElementById('dish-dots');
+      if (!dotsContainer || !mobileContainer) return;
+
+      const sectionDishes = Array.from(
+        mobileContainer.querySelectorAll(`[data-dish-item][data-section="${currentSectionId}"]`)
+      );
+      const activeIndex = activeDishEl ? sectionDishes.indexOf(activeDishEl) : 0;
+
+      dotsContainer.innerHTML = sectionDishes
+        .map(
+          (_, i) =>
+            `<div class="rounded-full transition-all duration-300 ${
+              i === activeIndex
+                ? 'w-2 h-2 bg-amber-500'
+                : 'w-1.5 h-1.5 bg-gray-600'
+            }"></div>`
+        )
+        .join('');
+    }
+
     function updateActiveNav() {
       if (isMobile && mobileContainer) {
         const dishes = Array.from(mobileContainer.querySelectorAll('[data-dish-item]'));
@@ -137,12 +163,15 @@ const navigationSections = grouped.map(section => ({
         const scrollTop = mobileContainer.scrollTop;
         
         let currentSection = '';
+        let activeDishEl: Element | null = null;
         dishes.forEach((dish) => {
           const dishTop = (dish as HTMLElement).offsetTop;
           if (scrollTop >= dishTop - containerHeight / 2) {
             currentSection = (dish as HTMLElement).dataset.section || '';
+            activeDishEl = dish;
           }
         });
+        updateDots(currentSection, activeDishEl);
         
         navButtons.forEach((btn) => {
           const btnSection = (btn as HTMLElement).dataset.sectionId;
