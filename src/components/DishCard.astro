@@ -110,45 +110,54 @@ const { title, description, title_i18n, description_i18n, image, video, price, s
   <div class="absolute inset-0 bg-black/60 z-[5] opacity-0 transition-opacity duration-300 pointer-events-none" data-overlay></div>
 
   {showPrice && (
-    <div class="absolute top-3 right-3 bg-black/80 px-3 py-2 rounded-full text-sm lg:text-base font-medium backdrop-blur-sm border border-gray-600/30 opacity-90 z-10">
-      {price.toFixed(2)} €
+    <div class="absolute top-3 left-3 bg-amber-700/90 px-3 py-1.5 rounded-md text-sm lg:text-base font-bold backdrop-blur-sm z-10 tracking-wide">
+      € {price.toFixed(2)}
     </div>
   )}
 
-  <div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6 z-10 cursor-pointer transition-all duration-300" data-text-container>
-    {(dishIndex !== undefined && sectionTotal !== undefined) && (
-      <p class="text-xs text-gray-400/70 mb-1 font-light tracking-wide" data-dish-counter>
-        {dishIndex} of {sectionTotal} · <span data-counter-section>{sectionName}</span>
-      </p>
-    )}
-    <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight mb-2 line-clamp-2" data-dish-title>{title}</h2>
-    <div class="relative">
-      <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap line-clamp-3 lg:line-clamp-4 transition-all duration-300" data-description data-dish-description>{description}</p>
-      {allergens.length > 0 && (
-        <div class="flex flex-wrap gap-2 mt-3">
-          {allergens.map((allergenId) => {
-            const allergenNames = ALLERGENS[allergenId as AllergenId];
-            return (
-              <div 
-                class="flex items-center gap-1 bg-white/10 backdrop-blur-sm rounded-full px-2 py-1 border border-gray-600/30"
-                data-allergen-id={allergenId}
-                data-en={allergenNames?.en || allergenId}
-                data-es={allergenNames?.es || allergenId}
-                data-ca={allergenNames?.ca || allergenId}
-                title={allergenNames?.en || allergenId}
-              >
-                <AllergenIcon id={allergenId as any} size={14} class="text-amber-400" />
-                <span class="text-[10px] text-gray-300" data-allergen-label>{allergenNames?.en || allergenId}</span>
-              </div>
-            );
-          })}
-        </div>
+  <div class="absolute bottom-0 left-0 right-0 z-10" data-text-container>
+    <div class="bg-gradient-to-t from-black/90 via-black/60 to-transparent px-4 lg:px-6 pb-4 pt-12 cursor-pointer">
+      {(dishIndex !== undefined && sectionTotal !== undefined) && (
+        <p class="text-xs text-gray-400/70 mb-1 font-light tracking-wide" data-dish-counter>
+          {dishIndex} of {sectionTotal} · <span data-counter-section>{sectionName}</span>
+        </p>
       )}
-      <div class="read-more-indicator mt-1 text-xs text-amber-400/80 flex items-center gap-1 transition-opacity duration-200" data-read-more>
-        <span>Read more</span>
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
+      <h2 class="text-2xl lg:text-2xl xl:text-3xl font-serif font-bold tracking-wide leading-tight line-clamp-2" data-dish-title>{title}</h2>
+      <div class="mt-2 text-center">
+        <span class="text-amber-400/70 text-[10px] uppercase tracking-widest transition-opacity duration-200" data-read-more>tap for full description</span>
+      </div>
+    </div>
+    <div
+      class="overflow-hidden transition-all duration-300 ease-in-out bg-black/95 backdrop-blur-sm"
+      style="max-height: 0;"
+      data-expand-panel
+    >
+      <div class="px-4 lg:px-6 pb-6 pt-4">
+        <p class="text-sm lg:text-base text-gray-300 leading-relaxed font-['Nunito_Sans'] whitespace-pre-wrap" data-description data-dish-description>{description}</p>
+        {allergens.length > 0 && (
+          <div class="flex items-center gap-3 mt-4">
+            <div class="flex-1 h-px bg-white/10"></div>
+            <div class="flex flex-wrap gap-2 justify-center">
+              {allergens.map((allergenId) => {
+                const allergenNames = ALLERGENS[allergenId as AllergenId];
+                return (
+                  <div
+                    class="flex items-center gap-1 bg-amber-900/20 text-amber-300 rounded-full px-2 py-1 border border-amber-600/30"
+                    data-allergen-id={allergenId}
+                    data-en={allergenNames?.en || allergenId}
+                    data-es={allergenNames?.es || allergenId}
+                    data-ca={allergenNames?.ca || allergenId}
+                    title={allergenNames?.en || allergenId}
+                  >
+                    <AllergenIcon id={allergenId as any} size={14} class="text-amber-400" />
+                    <span class="text-[10px]" data-allergen-label>{allergenNames?.en || allergenId}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div class="flex-1 h-px bg-white/10"></div>
+          </div>
+        )}
       </div>
     </div>
   </div>
@@ -349,40 +358,34 @@ const { title, description, title_i18n, description_i18n, image, video, price, s
         });
       }
       
-      if (!textContainer || !description || !overlay) return;
-      
-      const checkTruncation = () => {
-        const isOverflowing = description.scrollHeight > description.clientHeight;
-        if (readMoreIndicator instanceof HTMLElement) {
-          readMoreIndicator.style.opacity = isOverflowing && !isExpanded ? '1' : '0';
-        }
-      };
-      
-      setTimeout(checkTruncation, 100);
-      window.addEventListener('resize', checkTruncation);
-      
+      if (!textContainer) return;
+
       textContainer.addEventListener('click', (e) => {
         e.stopPropagation();
         isExpanded = !isExpanded;
-        
+        const panel = card.querySelector('[data-expand-panel]') as HTMLElement | null;
+        const readMore = card.querySelector('[data-read-more]') as HTMLElement | null;
+
         if (isExpanded) {
-          if (description instanceof HTMLElement) {
-            description.style.webkitLineClamp = 'unset';
-            description.style.display = 'block';
+          if (panel) panel.style.maxHeight = panel.scrollHeight + 'px';
+          if (overlay instanceof HTMLElement) {
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => { (overlay as HTMLElement).style.opacity = '1'; });
           }
-          (overlay as HTMLElement).style.opacity = '1';
-          if (readMoreIndicator instanceof HTMLElement) {
-            readMoreIndicator.style.opacity = '0';
-          }
+          if (readMore) readMore.style.opacity = '0';
         } else {
-          if (description instanceof HTMLElement) {
-            description.style.webkitLineClamp = '';
-            description.style.display = '';
+          if (panel) panel.style.maxHeight = '0';
+          if (overlay instanceof HTMLElement) {
+            (overlay as HTMLElement).style.opacity = '0';
+            setTimeout(() => overlay.classList.add('hidden'), 300);
           }
-          (overlay as HTMLElement).style.opacity = '0';
-          setTimeout(checkTruncation, 100);
+          if (readMore) readMore.style.opacity = '1';
         }
-      })
+      });
+
+      overlay?.addEventListener('click', () => {
+        if (isExpanded) (textContainer as HTMLElement).click();
+      });
     });
   });
 </script>
