@@ -40,9 +40,11 @@ const navigationSections = grouped.map(section => ({
       </button>
     )}
     
-    <div id="menu-type-badge" class="absolute top-[76px] left-0 right-0 z-30 flex justify-center transition-all duration-300 pointer-events-none">
-      <MenuTypeBadge menuType="BRUNCH" />
-    </div>
+    {menuSettings?.menuType && (
+      <div id="menu-type-badge" class="absolute top-[76px] left-0 right-0 z-30 flex justify-center transition-all duration-300 pointer-events-none">
+        <MenuTypeBadge menuType={menuSettings.menuType} />
+      </div>
+    )}
     
     <nav id="section-nav" class="absolute top-[108px] left-0 right-0 z-30 px-4 transition-all duration-300">
       <div class="flex justify-center items-center gap-2 md:gap-3 overflow-x-auto scrollbar-hide">

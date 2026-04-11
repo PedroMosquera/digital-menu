@@ -46,6 +46,22 @@ const { settings } = Astro.props;
     </div>
 
     <div>
+      <label for="menu-type" class="block text-sm font-medium text-gray-300 mb-2">
+        Menu Type Badge
+      </label>
+      <input
+        id="menu-type"
+        name="menu_type"
+        type="text"
+        maxlength="50"
+        value={settings.menuType}
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+        placeholder="e.g. BRUNCH, DINNER, LUNCH"
+      />
+      <p class="text-xs text-gray-500 mt-1">Shown as a badge on the public menu. Leave empty to hide.</p>
+    </div>
+
+    <div>
       <label for="google-review-url" class="block text-sm font-medium text-gray-300 mb-2">
         <span data-i18n="googleReviewLink">Google review link</span>
       </label>
