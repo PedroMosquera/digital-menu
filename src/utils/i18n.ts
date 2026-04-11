@@ -116,6 +116,36 @@ export const SECTION_TRANSLATIONS: Record<string, I18nText> = {
   },
 };
 
+export const UI_TRANSLATIONS: Record<string, I18nText> = {
+  'loading': {
+    en: 'Loading...',
+    es: 'Cargando...',
+    ca: 'Carregant...',
+  },
+  'tap_for_description': {
+    en: 'tap for full description',
+    es: 'toca para ver descripción',
+    ca: 'toca per veure descripció',
+  },
+  'failed_to_load_video': {
+    en: 'Failed to load video',
+    es: 'Error al cargar el vídeo',
+    ca: 'Error en carregar el vídeo',
+  },
+  'retry': {
+    en: 'Retry',
+    es: 'Reintentar',
+    ca: 'Tornar a intentar',
+  },
+};
+
+export function getUITranslation(key: string): string {
+  const lang = getCurrentLanguage();
+  const entry = UI_TRANSLATIONS[key];
+  if (!entry) return key;
+  return entry[lang] || entry.en;
+}
+
 /**
  * Get translated section name
  */
