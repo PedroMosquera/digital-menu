@@ -5,10 +5,14 @@ import AllergenIcon from '../AllergenIcon.astro';
 
 interface Props {
   userRole: UserRole | null;
+  sections: string[];
 }
 
-const { userRole } = Astro.props;
+const { userRole, sections } = Astro.props;
 const isAdmin = userRole === 'admin';
+const effectiveSections = sections.length > 0
+  ? sections
+  : ['Starters', 'Main Dishes', 'Drinks', 'Desserts', 'Appetizers'];
 ---
 
 {isAdmin ? (
@@ -149,11 +153,9 @@ const isAdmin = userRole === 'admin';
         class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
       >
         <option value="" data-i18n="selectSection">Select section</option>
-        <option value="Starters" data-i18n="starters">Starters</option>
-        <option value="Main Dishes" data-i18n="mainDishes">Main Dishes</option>
-        <option value="Drinks" data-i18n="drinks">Drinks</option>
-        <option value="Desserts" data-i18n="desserts">Desserts</option>
-        <option value="Appetizers" data-i18n="appetizers">Appetizers</option>
+        {effectiveSections.map((section) => (
+          <option value={section}>{section}</option>
+        ))}
       </select>
     </div>
 
@@ -205,26 +207,41 @@ const isAdmin = userRole === 'admin';
       <label for="dish-image" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="imageLabel">
         Image
       </label>
-      <input
-        type="file"
-        id="dish-image"
-        name="image"
-        accept="image/*"
-        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 file:transition-colors"
-      />
+      <div class="flex gap-3 items-start">
+        <input
+          type="file"
+          id="dish-image"
+          name="image"
+          accept="image/*"
+          class="flex-1 px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 file:transition-colors"
+        />
+        <div id="image-preview-container" class="hidden flex-shrink-0">
+          <div class="relative">
+            <img id="image-preview" src="" alt="Preview" class="w-14 h-14 object-cover rounded-md border-2 border-amber-600/70" />
+            <button
+              type="button"
+              id="clear-image-btn"
+              class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 hover:bg-red-600 rounded-full text-white text-xs font-bold flex items-center justify-center transition-colors"
+              aria-label="Remove image"
+            >×</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div>
       <label for="dish-video" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="videoLabel">
         Video
       </label>
-      <input
-        type="file"
-        id="dish-video"
-        name="video"
-        accept="video/*"
-        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 file:transition-colors"
-      />
+      <div
+        id="video-drop-zone"
+        class="border border-dashed border-gray-600/50 rounded-lg p-4 text-center cursor-pointer hover:border-amber-600/50 transition-colors bg-black/50"
+      >
+        <input type="file" id="dish-video" name="video" accept="video/*" class="sr-only" />
+        <p id="video-drop-text" class="text-gray-400 text-sm">
+          Drop video here or <span class="text-amber-400">browse</span>
+        </p>
+      </div>
     </div>
 
     <div class="flex gap-3 pt-4">
@@ -325,11 +342,9 @@ const isAdmin = userRole === 'admin';
             class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <option value="">Select section</option>
-            <option value="Starters">Starters</option>
-            <option value="Main Dishes">Main Dishes</option>
-            <option value="Drinks">Drinks</option>
-            <option value="Desserts">Desserts</option>
-            <option value="Appetizers">Appetizers</option>
+            {effectiveSections.map((section) => (
+              <option value={section}>{section}</option>
+            ))}
           </select>
         </div>
       </div>
@@ -456,6 +471,85 @@ const isAdmin = userRole === 'admin';
 
   function init() {
     initLanguageTabs();
+
+    // Image preview
+    const imageInput = document.getElementById('dish-image') as HTMLInputElement | null;
+    const previewContainer = document.getElementById('image-preview-container');
+    const previewImg = document.getElementById('image-preview') as HTMLImageElement | null;
+    const clearImageBtn = document.getElementById('clear-image-btn');
+    const existingImageUrlInput = document.getElementById('existing-image-url') as HTMLInputElement | null;
+
+    function showImagePreview(src: string) {
+      if (previewImg) previewImg.src = src;
+      previewContainer?.classList.remove('hidden');
+      previewContainer?.classList.add('flex');
+    }
+
+    function clearImagePreview() {
+      if (imageInput) imageInput.value = '';
+      if (previewImg) previewImg.src = '';
+      previewContainer?.classList.add('hidden');
+      previewContainer?.classList.remove('flex');
+    }
+
+    imageInput?.addEventListener('change', () => {
+      const file = imageInput.files?.[0];
+      if (file) {
+        showImagePreview(URL.createObjectURL(file));
+      } else {
+        clearImagePreview();
+      }
+    });
+
+    clearImageBtn?.addEventListener('click', () => {
+      clearImagePreview();
+      if (existingImageUrlInput) existingImageUrlInput.value = '';
+    });
+
+    existingImageUrlInput?.addEventListener('preview-update', () => {
+      if (existingImageUrlInput.value) {
+        showImagePreview(existingImageUrlInput.value);
+      } else {
+        clearImagePreview();
+      }
+    });
+
+    if (existingImageUrlInput?.value) {
+      showImagePreview(existingImageUrlInput.value);
+    }
+
+    // Video drag-and-drop
+    const videoDropZone = document.getElementById('video-drop-zone');
+    const videoInput = document.getElementById('dish-video') as HTMLInputElement | null;
+    const videoDropText = document.getElementById('video-drop-text');
+
+    videoDropZone?.addEventListener('click', () => videoInput?.click());
+
+    videoDropZone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      videoDropZone.classList.add('border-amber-600/50', 'bg-amber-900/10');
+    });
+
+    videoDropZone?.addEventListener('dragleave', () => {
+      videoDropZone.classList.remove('border-amber-600/50', 'bg-amber-900/10');
+    });
+
+    videoDropZone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      videoDropZone.classList.remove('border-amber-600/50', 'bg-amber-900/10');
+      const file = (e as DragEvent).dataTransfer?.files[0];
+      if (file && file.type.startsWith('video/') && videoInput) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        videoInput.files = dt.files;
+        if (videoDropText) videoDropText.textContent = `Selected: ${file.name}`;
+      }
+    });
+
+    videoInput?.addEventListener('change', () => {
+      const file = videoInput.files?.[0];
+      if (file && videoDropText) videoDropText.textContent = `Selected: ${file.name}`;
+    });
 
     translateAdminUI(getCurrentLanguage());
 

@@ -54,27 +54,23 @@ export async function fetchDishes(): Promise<{ dishes: Dish[]; error: any }> {
 }
 
 /**
- * Groups dishes by section with custom ordering
- * Priority: Main Dishes, Drinks, Desserts, then rest alphabetically
+ * Groups dishes by section with custom ordering.
+ * If sectionOrder is provided and non-empty, uses that for priority.
+ * Otherwise falls back to the default hardcoded priority.
  */
-export function groupDishesBySection(dishes: Dish[]): DishSection[] {
+export function groupDishesBySection(dishes: Dish[], sectionOrder: string[] = []): DishSection[] {
   const sections = Array.from(new Set(dishes.map((d) => d.section)));
 
-  // Custom section ordering: Main Dishes, Drinks, Desserts, then rest alphabetically
-  const sectionPriority = ['Starters', 'Main Dishes', 'Drinks', 'Desserts'];
+  const priority = sectionOrder.length > 0
+    ? sectionOrder
+    : ['Starters', 'Main Dishes', 'Drinks', 'Desserts'];
+
   const sortedSections = sections.sort((a, b) => {
-    const aIndex = sectionPriority.indexOf(a);
-    const bIndex = sectionPriority.indexOf(b);
-    
-    // If both are in priority list, sort by priority order
-    if (aIndex !== -1 && bIndex !== -1) {
-      return aIndex - bIndex;
-    }
-    // If only a is in priority list, a comes first
+    const aIndex = priority.indexOf(a);
+    const bIndex = priority.indexOf(b);
+    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
     if (aIndex !== -1) return -1;
-    // If only b is in priority list, b comes first
     if (bIndex !== -1) return 1;
-    // If neither is in priority list, sort alphabetically
     return a.localeCompare(b);
   });
 

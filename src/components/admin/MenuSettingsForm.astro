@@ -8,10 +8,7 @@ interface Props {
 const { settings } = Astro.props;
 ---
 
-<div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
-  <h2 class="text-xl font-serif font-bold text-white mb-4" data-i18n="menuSettings">Menu Settings</h2>
-
-  <form method="POST" class="space-y-4">
+<form method="POST" class="space-y-4 p-6">
     <input type="hidden" name="action" value="update_menu_settings" />
 
     <div>
@@ -43,6 +40,22 @@ const { settings } = Astro.props;
           <span class="absolute left-1 top-1 w-4 h-4 bg-white/90 rounded-full transition-transform peer-checked:translate-x-4"></span>
         </span>
       </label>
+    </div>
+
+    <div>
+      <label for="menu-type" class="block text-sm font-medium text-gray-300 mb-2">
+        Menu Type Badge
+      </label>
+      <input
+        id="menu-type"
+        name="menu_type"
+        type="text"
+        maxlength="50"
+        value={settings.menuType}
+        class="w-full px-3 py-2 bg-black/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-colors"
+        placeholder="e.g. BRUNCH, DINNER, LUNCH"
+      />
+      <p class="text-xs text-gray-500 mt-1">Shown as a badge on the public menu. Leave empty to hide.</p>
     </div>
 
     <div>
@@ -103,6 +116,38 @@ const { settings } = Astro.props;
       </div>
     </div>
 
+    <div>
+      <label class="block text-sm font-medium text-gray-300 mb-2">Menu Sections</label>
+      <input type="hidden" name="sections" id="sections-json" value={JSON.stringify(settings.sections.length > 0 ? settings.sections : ['Starters', 'Main Dishes', 'Drinks', 'Desserts'])} />
+      <div id="sections-list" class="flex flex-col gap-2 mb-3">
+        {(settings.sections.length > 0 ? settings.sections : ['Starters', 'Main Dishes', 'Drinks', 'Desserts']).map((section) => (
+          <div class="section-row flex items-center gap-2" draggable="true">
+            <span class="text-gray-500 cursor-grab select-none px-1" data-drag-handle>⠿</span>
+            <input
+              type="text"
+              class="flex-1 px-3 py-1.5 bg-black/50 border border-gray-600/50 rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber-600 transition-colors"
+              value={section}
+              data-section-input
+            />
+            <button type="button" class="text-gray-500 hover:text-red-400 transition-colors text-xl leading-none pb-0.5" data-remove-section aria-label="Remove section">×</button>
+          </div>
+        ))}
+      </div>
+      <div class="flex gap-2">
+        <input
+          type="text"
+          id="new-section-input"
+          class="flex-1 px-3 py-1.5 bg-black/50 border border-gray-600/50 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-amber-600 transition-colors"
+          placeholder="Add section name..."
+        />
+        <button
+          type="button"
+          id="add-section-btn"
+          class="bg-amber-700 hover:bg-amber-600 text-white px-4 py-1.5 rounded-lg text-sm font-bold transition-colors"
+        >+</button>
+      </div>
+    </div>
+
     <div class="pt-2">
       <button
         type="submit"
@@ -111,5 +156,87 @@ const { settings } = Astro.props;
         <span data-i18n="saveSettings">Save settings</span>
       </button>
     </div>
-  </form>
-</div>
+</form>
+
+<script>
+  const sectionsList = document.getElementById('sections-list') as HTMLElement;
+  const sectionsJson = document.getElementById('sections-json') as HTMLInputElement;
+  const newSectionInput = document.getElementById('new-section-input') as HTMLInputElement;
+  const addSectionBtn = document.getElementById('add-section-btn');
+
+  function getSections(): string[] {
+    return Array.from(sectionsList.querySelectorAll<HTMLInputElement>('[data-section-input]'))
+      .map((el) => el.value.trim())
+      .filter(Boolean);
+  }
+
+  function serializeSections() {
+    sectionsJson.value = JSON.stringify(getSections());
+  }
+
+  sectionsList.closest('form')?.addEventListener('submit', serializeSections);
+
+  function bindRowEvents(row: HTMLElement) {
+    row.querySelector('[data-remove-section]')?.addEventListener('click', () => {
+      row.remove();
+      serializeSections();
+    });
+    row.querySelector('[data-section-input]')?.addEventListener('input', serializeSections);
+  }
+
+  function appendSectionRow(name: string) {
+    const row = document.createElement('div');
+    row.className = 'section-row flex items-center gap-2';
+    row.draggable = true;
+    row.innerHTML = `
+      <span class="text-gray-500 cursor-grab select-none px-1" data-drag-handle>⠿</span>
+      <input type="text" class="flex-1 px-3 py-1.5 bg-black/50 border border-gray-600/50 rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber-600 transition-colors" value="${name.replace(/"/g, '&quot;')}" data-section-input />
+      <button type="button" class="text-gray-500 hover:text-red-400 transition-colors text-xl leading-none pb-0.5" data-remove-section aria-label="Remove section">×</button>
+    `;
+    sectionsList.appendChild(row);
+    bindRowEvents(row);
+  }
+
+  sectionsList.querySelectorAll<HTMLElement>('.section-row').forEach(bindRowEvents);
+
+  addSectionBtn?.addEventListener('click', () => {
+    const name = newSectionInput.value.trim();
+    if (!name) return;
+    appendSectionRow(name);
+    newSectionInput.value = '';
+    serializeSections();
+  });
+
+  newSectionInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addSectionBtn?.click(); }
+  });
+
+  // Drag-and-drop reordering
+  let draggedRow: HTMLElement | null = null;
+
+  sectionsList.addEventListener('dragstart', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.section-row');
+    if (!row) return;
+    draggedRow = row;
+    setTimeout(() => { if (draggedRow) draggedRow.style.opacity = '0.4'; }, 0);
+    e.dataTransfer!.effectAllowed = 'move';
+  }, true);
+
+  sectionsList.addEventListener('dragend', () => {
+    if (draggedRow) { draggedRow.style.opacity = '1'; draggedRow = null; }
+    serializeSections();
+  }, true);
+
+  sectionsList.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (!draggedRow) return;
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.section-row');
+    if (!row || row === draggedRow) return;
+    const rect = row.getBoundingClientRect();
+    if (e.clientY < rect.top + rect.height / 2) {
+      sectionsList.insertBefore(draggedRow, row);
+    } else {
+      sectionsList.insertBefore(draggedRow, row.nextSibling);
+    }
+  }, true);
+</script>

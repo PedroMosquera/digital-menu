@@ -78,6 +78,7 @@ export function initializeAdminDashboard() {
     if (descCaInput) descCaInput.value = (descriptionI18n && descriptionI18n.ca) ? descriptionI18n.ca : '';
     
     (document.getElementById('existing-image-url') as HTMLInputElement).value = imageUrl;
+    document.getElementById('existing-image-url')?.dispatchEvent(new Event('preview-update'));
     (document.getElementById('existing-video-url') as HTMLInputElement).value = videoUrl;
 
     const disabledEl = document.getElementById('dish-disabled') as HTMLInputElement | null;
@@ -163,6 +164,7 @@ export function initializeAdminDashboard() {
     (document.getElementById('dish-form') as HTMLFormElement).reset();
     (document.getElementById('dish-id') as HTMLInputElement).value = '';
     (document.getElementById('existing-image-url') as HTMLInputElement).value = '';
+    document.getElementById('existing-image-url')?.dispatchEvent(new Event('preview-update'));
     (document.getElementById('existing-video-url') as HTMLInputElement).value = '';
 
     const disabledEl = document.getElementById('dish-disabled') as HTMLInputElement | null;
