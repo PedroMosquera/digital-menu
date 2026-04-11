@@ -5,6 +5,7 @@
 [build.environment]
   NODE_ENV = "production"
   NODE_VERSION = "20"
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_ANON_KEY,SUPABASE_URL"
 
 [[headers]]
   for = "/*"
