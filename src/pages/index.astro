@@ -16,7 +16,7 @@ if (error) {
 }
 
 // Group dishes by section with custom ordering
-const grouped = groupDishesBySection(dishes);
+const grouped = groupDishesBySection(dishes, menuSettings?.sections ?? []);
 
 // Prepare navigation sections
 const navigationSections = grouped.map(section => ({

@@ -171,8 +171,8 @@ const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as A
       <AdminMessage message={message} error={error} />
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <DishForm userRole={userRole} />
-        <DishList dishes={dishes} userRole={userRole} />
+        <DishForm userRole={userRole} sections={menuSettings.sections} />
+        <DishList dishes={dishes} userRole={userRole} sections={menuSettings.sections} />
       </div>
 
       <div class="mt-8">

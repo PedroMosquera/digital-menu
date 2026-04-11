@@ -7,9 +7,10 @@ import AllergenIcon from '../AllergenIcon.astro';
 interface Props {
   dishes: AdminDish[];
   userRole: UserRole | null;
+  sections: string[];
 }
 
-const { dishes, userRole } = Astro.props;
+const { dishes, userRole, sections } = Astro.props;
 const isAdmin = userRole === 'admin';
 
 // Group dishes by section manually to preserve AdminDish type
@@ -23,8 +24,10 @@ const groupedDishes = dishes.reduce((acc, dish) => {
   return acc;
 }, [] as Array<{ name: string; items: AdminDish[] }>);
 
-// Sort groups by predefined order
-const sectionOrder = ['Starters', 'Main Dishes', 'Desserts', 'Drinks', 'Appetizers'];
+// Sort groups by predefined order (use admin sections if provided)
+const sectionOrder = sections.length > 0
+  ? sections
+  : ['Starters', 'Main Dishes', 'Drinks', 'Desserts', 'Appetizers'];
 groupedDishes.sort((a, b) => {
   const aIndex = sectionOrder.indexOf(a.name);
   const bIndex = sectionOrder.indexOf(b.name);
