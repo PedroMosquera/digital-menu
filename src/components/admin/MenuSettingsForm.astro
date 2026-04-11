@@ -8,10 +8,7 @@ interface Props {
 const { settings } = Astro.props;
 ---
 
-<div class="bg-gray-900/40 border border-gray-700/50 rounded-lg p-6 shadow-xl">
-  <h2 class="text-xl font-serif font-bold text-white mb-4" data-i18n="menuSettings">Menu Settings</h2>
-
-  <form method="POST" class="space-y-4">
+<form method="POST" class="space-y-4 p-6">
     <input type="hidden" name="action" value="update_menu_settings" />
 
     <div>
@@ -159,8 +156,7 @@ const { settings } = Astro.props;
         <span data-i18n="saveSettings">Save settings</span>
       </button>
     </div>
-  </form>
-</div>
+</form>
 
 <script>
   const sectionsList = document.getElementById('sections-list') as HTMLElement;

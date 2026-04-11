@@ -172,9 +172,48 @@ const dishes: AdminDish[] = groupedDishes.flatMap(section => section.items) as A
         <DishList dishes={dishes} userRole={userRole} sections={menuSettings.sections} />
       </div>
 
-      <div class="mt-8">
-        <MenuSettingsForm settings={menuSettings} />
+      <div class="mt-8 bg-gray-900/40 border border-gray-700/50 rounded-lg shadow-xl overflow-hidden" id="settings-panel">
+        <button
+          type="button"
+          id="settings-toggle"
+          class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-800/30 transition-colors"
+          aria-expanded="false"
+          aria-controls="settings-body"
+        >
+          <div class="flex items-center gap-4">
+            <span class="text-lg font-serif font-bold text-white" data-i18n="menuSettings">Menu Settings</span>
+            <span id="settings-summary" class="text-sm text-gray-400">
+              {menuSettings.restaurantName}{menuSettings.menuType ? ` · ${menuSettings.menuType}` : ''} · {menuSettings.sections.length || 4} sections
+            </span>
+          </div>
+          <svg id="settings-chevron" class="w-5 h-5 text-gray-400 transition-transform duration-200 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div id="settings-body" class="hidden border-t border-gray-700/50">
+          <MenuSettingsForm settings={menuSettings} />
+        </div>
       </div>
+
+      <script>
+        const toggle = document.getElementById('settings-toggle');
+        const body = document.getElementById('settings-body');
+        const chevron = document.getElementById('settings-chevron');
+        const SETTINGS_KEY = 'admin-settings-open';
+
+        function applyState(open: boolean) {
+          body?.classList.toggle('hidden', !open);
+          if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : '';
+          toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+          localStorage.setItem(SETTINGS_KEY, open ? '1' : '0');
+        }
+
+        toggle?.addEventListener('click', () => {
+          applyState(body?.classList.contains('hidden') ?? true);
+        });
+
+        applyState(localStorage.getItem(SETTINGS_KEY) === '1');
+      </script>
 
       <div class="mt-8 text-center">
         <a href="/" class="text-orange-400 hover:text-orange-300 transition-colors" data-i18n="viewPublicMenu">
